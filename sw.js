@@ -1,4 +1,4 @@
-const CACHE = 'perevozki-v1';
+const CACHE = 'perevozki-v2';
 const ASSETS = ['./', './perevozki.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -17,4 +17,4 @@ self.addEventListener('fetch', e => {
       return res;
     }))
   );
-}
+});
