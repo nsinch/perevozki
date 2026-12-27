@@ -61,6 +61,7 @@ select:focus,input:focus{outline:2px solid var(--g2)}
 </style>
 </head>
 <body>
+
 <div id="scr-setup" class="login" style="display:none">
   <div class="logo">&#128666;</div>
   <h1>Подключение</h1>
@@ -78,7 +79,6 @@ select:focus,input:focus{outline:2px solid var(--g2)}
   <button class="btn wide" id="btnLogin">Войти</button>
   <p class="hint" style="text-align:center;margin-top:16px"><a href="#" id="lnkReconf" style="color:#7a827c">Сменить адрес сервера</a></p>
 </div>
-
 <div id="scr-app" class="wrap" style="display:none">
   <div class="me">Вы вошли как <b id="meName"></b>. <a href="#" id="lnkLogout" style="color:#1d6b3f">Выйти</a></div>
   <div id="appErr" class="err" style="display:none"></div>
@@ -93,6 +93,7 @@ select:focus,input:focus{outline:2px solid var(--g2)}
 </div>
 
 <button class="fab" id="btnAdd" style="display:none">+ Новый рейс</button>
+
 <div class="mask" id="mask">
   <div class="sheet">
     <h2 id="shTitle">Новый рейс</h2>
@@ -106,23 +107,23 @@ select:focus,input:focus{outline:2px solid var(--g2)}
     <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Топливо</legend>
       <div class="grid2">
         <div class="fgrp"><label>ДТ наше, литры</label><input type="number" id="t_ourL" inputmode="decimal"></div>
-        <div class="fgrp"><label>ДТ наше, сумма ₽</label><input type="number" id="t_ourS" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ наше, сумма ₽ — считается сама</label><input type="text" id="t_ourS" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>ДТ карта, литры</label><input type="number" id="t_cardL" inputmode="decimal"></div>
-        <div class="fgrp"><label>ДТ карта, сумма ₽</label><input type="number" id="t_cardS" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ карта, сумма ₽ — считается сама</label><input type="text" id="t_cardS" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>ДТ нал, литры</label><input type="number" id="t_cashL" inputmode="decimal"></div>
-        <div class="fgrp"><label>ДТ нал, сумма ₽</label><input type="number" id="t_cashS" inputmode="decimal"></div>
-      </div>
+        <div class="fgrp"><label>ДТ нал, сумма ₽ — впишите как купили</label><input type="number" id="t_cashS" inputmode="decimal"></div>
+      </div>      <p class="hint">Суммы нашего ДТ и по карте считает приложение по ценам руководителя — литры умножает на его цену. Сумму ДТ нал вписывайте как есть: вы сами знаете, за сколько покупали топливо.</p>
     </div>
     <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Прочие расходы</legend>
       <div class="grid2">
-        <div class="fgrp"><label>Суточные, ₽</label><input type="number" id="t_perDiem" inputmode="decimal"></div>
         <div class="fgrp"><label>Суточные, дней</label><input type="number" id="t_days" inputmode="decimal"></div>
+        <div class="fgrp"><label>Суточные, ₽ — считается сама</label><input type="text" id="t_perDiem" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>Стоянки, ₽</label><input type="number" id="t_parking" inputmode="decimal"></div>
         <div class="fgrp"><label>Платка, ₽</label><input type="number" id="t_platka" inputmode="decimal"></div>
-        <div class="fgrp"><label>Платон, ₽</label><input type="number" id="t_platon" inputmode="decimal"></div>
         <div class="fgrp"><label>Менты, ₽</label><input type="number" id="t_cops" inputmode="decimal"></div>
         <div class="fgrp"><label>Запчасти, ₽</label><input type="number" id="t_parts" inputmode="decimal"></div>
       </div>
+      <p class="hint">Суточные считает приложение: дней × ставка из настроек руководителя. Платон и ставку вносит руководитель при приёме рейса.</p>
     </div>
     <p class="hint" style="margin:6px 0 10px">Ставку и процент водителю ставит руководитель при подтверждении рейса.</p>
     <div class="btns">
@@ -132,8 +133,10 @@ select:focus,input:focus{outline:2px solid var(--g2)}
   </div>
 </div>
 
-<script>var LS_URL='pv_srv_url', LS_NAME='pv_srv_name', LS_PIN='pv_srv_pin';
+<script>
+var LS_URL='pv_srv_url', LS_NAME='pv_srv_name', LS_PIN='pv_srv_pin';
 var srv='', me='', pin='', myTrips=[], editId=null;
+var SET={priceOur:42,perDiem:700,cardPrice:null};
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -203,7 +206,11 @@ function enterApp(){
   screen('app');
   $('meName').textContent=me;
   load();
+  api({action:'getSettings',name:me,pin:pin}).then(function(d){
+    SET=d.settings||SET;
+  }).catch(function(){});
 }
+
 function load(){
   busy(true);
   api({action:'listTrips',name:me,pin:pin}).then(function(d){
@@ -212,7 +219,6 @@ function load(){
     busy(false);
   }).catch(function(e){busy(false);showErr('Не удалось загрузить: '+e.message)});
 }
-
 function monthKey(d){return (d||'').slice(0,7)}
 function curMonth(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)}
 
@@ -221,7 +227,7 @@ function render(){
   var cm=curMonth(),cnt=0,pay=0,newc=0,h='';
   var rows=myTrips.map(function(t){
     if(monthKey(t.date)===cm){cnt++;if(t.status==='accepted')pay+=(+t.pct||0);if(t.status==='new')newc++}
-    var badge=t.status==='accepted'?'<span class="badge accepted">Принят ✓</span>'
+    var badge=t.status==='accepted'?'<span class="badge accepted">Принят &#10003;</span>'
              :t.status==='rejected'?'<span class="badge rejected">Отклонён</span>'
              :'<span class="badge new">На проверке</span>';
     var det=[];
@@ -229,17 +235,18 @@ function render(){
     if(t.ourL)det.push('ДТ наше '+t.ourL+' л');
     if(t.cardL)det.push('ДТ карта '+t.cardL+' л');
     if(t.cashL)det.push('ДТ нал '+t.cashL+' л');
-    if(t.perDiem)det.push('суточные '+fmt(t.perDiem)+' ₽');
+    if(t.perDiem)det.push('суточные '+fmt(t.perDiem)+' &#8381;');
     var rej=(t.status==='rejected'&&t.comment)?'<div class="rejnote">Руководитель: '+esc(t.comment)+'</div>':'';
     return '<div class="trip" data-id="'+esc(t.id)+'"><div class="top"><div><div class="dt">'+fmtDate(t.date)+'</div><div class="route">'+esc(t.route)+'</div><div class="info">'+det.join(' · ')+'</div></div>'+badge+'</div>'
-      +(t.status==='accepted'?'<div class="pay">К выплате: '+fmt(t.pct)+' ₽</div>':'')+rej+'</div>';
+      +(t.status==='accepted'?'<div class="pay">К выплате: '+fmt(t.pct)+' &#8381;</div>':'')+rej+'</div>';
   });
   $('tripList').innerHTML=rows.join('');
   $('emptyHint').style.display=myTrips.length?'none':'block';
   $('stTrips').textContent=cnt;
-  $('stPay').textContent=fmt(pay)+' ₽';
+  $('stPay').textContent=fmt(pay)+' \u20BD';
   $('stNew').textContent=newc;
 }
+
 $('tripList').addEventListener('click',function(e){
   var el=e.target.closest('.trip');if(!el)return;
   var id=el.getAttribute('data-id');
@@ -253,20 +260,30 @@ function openForm(t){
   editId=t?t.id:null;
   $('shTitle').textContent=editId?'Правка рейса':'Новый рейс';
   $('btnSave').textContent=editId?'Сохранить изменения':'Отправить руководителю';
-  var FIELDS=['date','route','km','ourL','ourS','cardL','cardS','cashL','cashS','perDiem','days','parking','platka','platon','cops','parts'];
+  var FIELDS=['date','route','km','ourL','ourS','cardL','cardS','cashL','cashS','perDiem','days','parking','platka','cops','parts'];
   FIELDS.forEach(function(k){$('t_'+k).value=(t&&t[k])?t[k]:''});
   if(!t){$('t_date').value=new Date().toISOString().slice(0,10)}
+  recalc();
   $('mask').classList.add('open');
 }
 $('btnClose').addEventListener('click',function(){$('mask').classList.remove('open')});
 $('btnAdd').addEventListener('click',function(){openForm(null)});
+function recalc(){
+  var n=function(id){var v=String($(id).value).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
+  var ourL=n('t_ourL'),cardL=n('t_cardL'),days=n('t_days');
+  if(ourL>0)$('t_ourS').value=Math.round(ourL*SET.priceOur*100)/100;
+  if(cardL>0){ if(SET.cardPrice)$('t_cardS').value=Math.round(cardL*SET.cardPrice*100)/100; else $('t_cardS').value=''; }
+  if(days>0)$('t_perDiem').value=Math.round(days*SET.perDiem*100)/100;
+}
+['t_ourL','t_cardL','t_days'].forEach(function(id){$(id).addEventListener('input',recalc)});
+
 $('btnSave').addEventListener('click',function(){
   var g=function(id){return $(id).value};
   var n=function(id){var v=String(g(id)).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
   var t={date:g('t_date'),route:g('t_route').trim(),km:n('t_km'),
     ourL:n('t_ourL'),ourS:n('t_ourS'),cardL:n('t_cardL'),cardS:n('t_cardS'),
     cashL:n('t_cashL'),cashS:n('t_cashS'),perDiem:n('t_perDiem'),days:n('t_days'),
-    parking:n('t_parking'),platka:n('t_platka'),platon:n('t_platon'),cops:n('t_cops'),parts:n('t_parts')};
+    parking:n('t_parking'),platka:n('t_platka'),cops:n('t_cops'),parts:n('t_parts')};
   if(!t.route&&!t.km){alert('Заполните хотя бы маршрут');return}
   busy(true);
   var pr;
