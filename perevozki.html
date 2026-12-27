@@ -46,6 +46,7 @@ th,td{padding:7px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-spa
 th{color:#555;font-size:12px}
 td.l,th.l{text-align:left}
 tr.itog td{font-weight:bold;border-top:2px solid #2f6b3c}
+
 .badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
 .badge.new{background:#fdebd2;color:#8a5a00}
 .badge.accepted{background:#e2f2e6;color:#1d6b3f}
@@ -77,6 +78,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 </nav>
 </header>
 <main>
+
 <section id="tab-trip">
 <div class="card">
 <h2 id="formTitle">Новый рейс</h2>
@@ -130,6 +132,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <p class="note">Считается само: литры × цена из настроек, дни × суточные, процент водителю = (ставка − затраты) × % из настроек. Рядом с нормой расхода показывается, сколько литров положено по норме и какой фактический расход получился по литрам и километражу. Впишете цифру вручную — она сохранится как есть, а автоподстановка для этого поля отключится до следующего рейса.</p>
 </div>
 </section>
+
 <section id="tab-trips" style="display:none">
 <div class="card">
 <h2>Рейсы</h2>
@@ -160,7 +163,6 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <div id="sumMonths"></div>
 </div>
 </section>
-
 <section id="tab-drivers" style="display:none">
 <div class="card">
 <h2>Водители</h2>
@@ -326,6 +328,7 @@ function saveTrip(){
  var b=$('btnSave');b.disabled=true;setTimeout(function(){b.disabled=false},1000);
  newTripForm();renderAll();
 }
+
 function editTrip(id){
  for(var i=0;i<trips.length;i++){if(trips[i].id===id){
   var t=trips[i];editId=id;$('formTitle').textContent='Правка рейса';$('btnCancelEdit').style.display='';
@@ -358,7 +361,6 @@ function delTrip(id){if(!confirm('Удалить рейс?'))return;
  if(t&&t.srv&&sConnected()){sApi({action:'removeTrip',id:id}).then(function(){removeLocal(id)}).catch(function(e){toast('Не удалось удалить в таблице: '+e.message+' — рейс удалён только локально');removeLocal(id)});return}
  removeLocal(id)}
 function removeLocal(id){trips=trips.filter(function(t){return t.id!==id});save(LS.trips,trips);renderAll()}
-
 function renderYears(){
  var ys={};trips.forEach(function(t){if(t.date)ys[t.date.slice(0,4)]=1});
  var opts='<option value="">Все годы</option>';Object.keys(ys).sort().forEach(function(y){opts+='<option value="'+y+'">'+y+' год</option>'});
@@ -390,6 +392,7 @@ function renderTrips(){
  $('tripList').innerHTML=h;$('fltNet').textContent=money(net);
 }
 function fmtDate(iso){var p=iso.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:iso}
+
 function renderSummary(){
  var y=$('sumYear').value;
  var list=trips.filter(function(t){return !y||(t.date&&t.date.slice(0,4)===y)});
@@ -436,9 +439,9 @@ function dedup(){
  if(!confirm('Найдено дубликатов: '+removed+'. Удалить их?'))return;
  trips=keep;save(LS.trips,trips);renderAll();toast('Удалено дубликатов: '+removed);
 }
+
 function csvCell(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function numCsv(v){if(!v)return '';var r=Math.round(v*100)/100;return (''+r).replace('.',',')}
-
 function exportCsv(){
  var cols=[['driver','Водитель'],['date','Число'],['route','Рейс/маршрут'],['rate','Ставка'],['km','Километраж'],['cons','расход ДТ'],['ourS','ДТ наше сумм'],['ourL','ДТ наше'],['cardS','ДТ карта сумм'],['cardL','ДТ карта'],['cashS','ДТ нал сумм'],['cashL','Дт нал'],['perDiem','Суточные'],['days','Суточные дни'],['parking','Стоянки'],['platka','Платка'],['platon','Платон'],['cops','Менты'],['parts','Запчасти'],['pct','% водиле']];
  var head=cols.map(function(c){return csvCell(c[1])}).concat(['Затраты нал','Затраты','Затраты на км','Итого чистая']).join(';');
@@ -474,6 +477,7 @@ function parseCSVText(text){
  if(cur!==''||row.length){row.push(cur);rows.push(row)}
  return rows;
 }
+
 function parseDate(s){
  s=String(s||'').trim();
  var m=s.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{2,4})$/);
@@ -518,7 +522,6 @@ function importCsv(file){
  };
  r.readAsText(file,'utf-8');
 }
-
 function backup(){
  var blob=new Blob([JSON.stringify({trips:trips,drivers:drivers,settings:settings},null,1)],{type:'application/json'});
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki_backup.json';a.click();
@@ -534,6 +537,7 @@ function restore(file){
  };
  r.readAsText(file,'utf-8');
 }
+
 function showTab(name){
  ['trip','trips','summary','drivers','settings','sync'].forEach(function(t){
   $('tab-'+t).style.display=(t===name)?'':'none';
@@ -603,6 +607,11 @@ $('btnSvConnect').addEventListener('click',function(){
   localStorage.setItem('pv_srv_url',u);localStorage.setItem('pv_srv_boss',n);localStorage.setItem('pv_srv_bosspin',p);
   $('btnSvConnect').disabled=false;
   renderSync();toast('Подключено. Теперь нажмите «Синхронизировать сейчас»');
+  sApi({action:'names'}).then(function(d){
+   var dn=drivers.slice();(d.names||[]).forEach(function(n){if(dn.indexOf(n)<0)dn.push(n)});
+   if(dn.length!==drivers.length){drivers=dn;save(LS.drivers,drivers)}
+   fillDriverSelects();
+  }).catch(function(){});
   sApi({action:'getSettings'}).then(function(d){
    var s=d.settings||{};
    if(s.configured&&s.priceOur){settings.priceOur=s.priceOur;settings.perDiem=s.perDiem;save(LS.settings,settings);renderSettings();toast('Цены с сервера подставлены')}
@@ -639,6 +648,7 @@ function syncAll(){
   .then(function(){srvBusy=false;$('btnSync').disabled=false});
 }
 $('btnSync').addEventListener('click',syncAll);
+
 function findTripLocal(id){for(var i=0;i<trips.length;i++){if(trips[i].id===id)return trips[i]}return null}
 function acceptTrip(id){
  if(!sConnected()){toast('Сначала подключите сервер');return}
@@ -674,7 +684,7 @@ $('svMNo').addEventListener('click',function(){
  }).catch(function(e){toast('Ошибка: '+e.message)});
 });
 
-renderAll();newTripForm();showTab('trip');
+renderAll();fillDriverSelects();newTripForm();showTab('trip');
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
