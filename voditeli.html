@@ -61,11 +61,10 @@ select:focus,input:focus{outline:2px solid var(--g2)}
 </style>
 </head>
 <body>
-
 <div id="scr-setup" class="login" style="display:none">
   <div class="logo">&#128666;</div>
   <h1>Подключение</h1>
-  <p style="font-size:14px;color:#7a827c;margin-bottom:16px">Вставьте адрес сервера, который выдал руководитель (адрес веб-приложения Google Таблицы, заканчивается на <b>/exec</b>).</p>
+  <p style="font-size:14px;color:#7a827c;margin-bottom:16px">Адрес сервера уже подставлен — просто нажмите кнопку ниже. Если руководитель дал другой адрес, впишите его здесь (адрес заканчивается на <b>/exec</b>).</p>
   <div class="fld"><label>Адрес сервера</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
   <button class="btn wide" id="btnSetup">Проверить и сохранить</button>
 </div>
@@ -133,9 +132,9 @@ select:focus,input:focus{outline:2px solid var(--g2)}
     </div>
   </div>
 </div>
-
 <script>
 var LS_URL='pv_srv_url', LS_NAME='pv_srv_name', LS_PIN='pv_srv_pin';
+var DEFAULT_URL='https://script.google.com/macros/s/AKfycbxjXS5gP37Grin8Wtc7vZAGBq68cQ_aFnszNOK0u09B2IrjJU_mJG9dzsXJIFgAT4v3/exec';
 var srv='', me='', pin='', myTrips=[], editId=null;
 var SET={priceOur:42,perDiem:700,cardPrice:null};
 
@@ -164,7 +163,7 @@ function screen(name){
 
 function initSetup(){
   var u=localStorage.getItem(LS_URL);
-  if(u){$('cfgUrl').value=u;}
+  $('cfgUrl').value=u||DEFAULT_URL;
   screen('setup');
 }
 $('btnSetup').addEventListener('click',function(){
@@ -220,7 +219,6 @@ function load(){
     busy(false);
   }).catch(function(e){busy(false);showErr('Не удалось загрузить: '+e.message)});
 }
-
 function monthKey(d){return (d||'').slice(0,7)}
 function curMonth(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)}
 
@@ -303,7 +301,7 @@ $('btnSave').addEventListener('click',function(){
     api({action:'login',name:me,pin:pin}).then(function(d){busy(false);enterApp()})
       .catch(function(){busy(false);initLogin()});
   } else if(u){initLogin()}
-  else {initSetup()}
+  else {srv=DEFAULT_URL;busy(true);api({action:'ping'}).then(function(){initLogin()}).catch(function(){busy(false);initSetup()})}
 })();
 </script>
 </body>
