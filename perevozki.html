@@ -1,647 +1,665 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6b3c">
 <title>Учёт перевозок</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Перевозки">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#f4f1ea;color:#222;font-size:16px}
-header{background:#2e6b34;color:#fff;padding:22px 16px;text-align:center}
-header h1{font-size:24px;font-weight:700}
-header p{opacity:.85;font-size:14px;margin-top:4px}
-nav{display:flex;justify-content:center;gap:8px;padding:14px 8px;background:#2e6b34;flex-wrap:wrap}
-.nav-btn{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
-.nav-btn.active{background:#fff;color:#2e6b34;font-weight:700}
-main{max-width:1100px;margin:0 auto;padding:18px 12px 60px}
-.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-h2{font-size:20px;margin-bottom:12px}
-h3{font-size:16px;margin:16px 0 8px}
-label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:#fff}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-@media(max-width:640px){.row2,.row3{grid-template-columns:1fr}}
-.btn{background:#2e6b34;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:16px;cursor:pointer;margin-top:14px}
-.btn:disabled{opacity:.5}
-.btn.sec{background:#fff;color:#2e6b34;border:1px solid #2e6b34}
-.btn.danger{background:#fff;color:#b3261e;border:1px solid #b3261e}
-.btn.small{padding:6px 14px;font-size:14px;margin-top:0}
-.hint{font-size:13px;color:#777;margin-top:6px}
-.muted{color:#777;font-size:14px}
-.preview{background:#eef5ee;border-radius:10px;padding:12px;margin-top:14px;font-size:15px}
-.preview div{display:flex;justify-content:space-between;padding:3px 0}
-.preview b{font-size:16px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-th,td{padding:8px 6px;border-bottom:1px solid #e5e0d5;text-align:left;white-space:nowrap}
-td.wrap{white-space:normal;min-width:160px}
-th{background:#f0ede4;color:#444}
-tfoot td{font-weight:700;border-top:2px solid #2e6b34}
-.tblwrap{overflow-x:auto}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee;gap:10px;flex-wrap:wrap}
-.rowbtns{display:flex;gap:8px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
-.mbox{background:#2b2b2b;color:#fff;border-radius:12px;padding:20px;max-width:420px;width:90%;text-align:center}
-.mbox .btn{margin-top:14px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.calcnote{font-size:13px;color:#666;margin-top:10px;line-height:1.5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f2ec;color:#222}
+header{background:#2f6b3c;color:#fff;padding:14px 10px 18px}
+h1{margin:0;font-size:22px;text-align:center}
+.sub{margin:4px 0 0;text-align:center;font-size:13px;opacity:.9}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+nav button{background:rgba(255,255,255,.12);border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button small{font-size:11px;font-weight:400}
+nav button.act{background:#fff;color:#2f6b3c;font-weight:bold}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 12px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:#555;margin-bottom:3px}
+input,select{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font-size:15px;box-sizing:border-box;background:#fff}
+button.p{background:#2f6b3c;color:#fff;border:none;padding:11px 20px;border-radius:9px;font-size:15px;cursor:pointer;font-weight:bold}
+button.p:disabled{opacity:.5}
+button.s{background:#fff;color:#2f6b3c;border:1.5px solid #2f6b3c;padding:10px 18px;border-radius:9px;font-size:15px;cursor:pointer}
+button.d{background:#fff;color:#b02a2a;border:1.5px solid #d99;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:13px}
+button.mini{background:#fff;color:#2f6b3c;border:1.5px solid #2f6b3c;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:13px}
+.rowline{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 4px;border-bottom:1px solid #eee;flex-wrap:wrap}
+.rowline .info{flex:1;min-width:220px}
+.rowline .route{font-weight:bold}
+.rowline .meta{font-size:13px;color:#666;margin-top:3px}
+.money{color:#2f6b3c;font-weight:bold;font-size:16px;white-space:nowrap}
+.acts{display:flex;gap:6px;align-items:center}
+.total-line{display:flex;justify-content:space-between;border-top:2px solid #2f6b3c;margin-top:10px;padding-top:10px;font-weight:bold;font-size:17px}
+.total-line .money{font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-space:nowrap}
+th{color:#555;font-size:12px}
+td.l,th.l{text-align:left}
+tr.itog td{font-weight:bold;border-top:2px solid #2f6b3c}
+
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.badge.new{background:#fdebd2;color:#8a5a00}
+.badge.accepted{background:#e2f2e6;color:#1d6b3f}
+.badge.rejected{background:#fdeceb;color:#a12b21}
+.note{font-size:13px;color:#666;margin:8px 0}
+.warn{font-size:13px;color:#8a5a00;background:#fdf3d8;border-radius:8px;padding:8px 10px;margin:8px 0}
+fieldset{border:1px solid #ddd;border-radius:10px;margin:0 0 12px;padding:10px 12px}
+legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.out div{background:#f0f5ef;border-radius:10px;padding:10px;text-align:center}
+.out small{display:block;font-size:11px;color:#666}
+.out b{font-size:16px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:14px 20px;border-radius:10px;display:none;z-index:50;max-width:90%;text-align:center}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:640px){.grid,.grid3,.out{grid-template-columns:1fr 1fr}.out{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header>
-<h1>Учёт перевозок</h1>
-<p>рейсы, топливо и прибыль по водителям</p>
-</header>
+<h1>🚚 Учёт перевозок</h1>
+<p class="sub">рейсы, топливо и прибыль по водителям</p>
 <nav>
-<button class="nav-btn" data-tab="trip">+ Рейс</button>
-<button class="nav-btn" data-tab="trips">Рейсы</button>
-<button class="nav-btn" data-tab="summary">Сводка</button>
-<button class="nav-btn" data-tab="drivers">Водители</button>
-<button class="nav-btn" data-tab="settings">Настройки</button>
+<button data-tab="trip" class="act">➕<small>Рейс</small></button>
+<button data-tab="trips">≡<small>Рейсы</small></button>
+<button data-tab="summary">📊<small>Сводка</small></button>
+<button data-tab="sync">⇄<small>Синхр.</small></button>
+<button data-tab="drivers">👥<small>Водители</small></button>
+<button data-tab="settings">☀<small>Настройки</small></button>
 </nav>
+</header>
 <main>
 
-<section id="tab-trip" class="tab" style="display:none">
+<section id="tab-trip">
 <div class="card">
 <h2 id="formTitle">Новый рейс</h2>
-<div class="row2">
-<div><label>Дата</label><input id="f_date" placeholder="дд.мм.гггг"></div>
-<div><label>Водитель</label><input id="f_driver" list="dl_drivers" placeholder="выберите или впишите"><datalist id="dl_drivers"></datalist></div>
+<div class="grid">
+<div><label>Число</label><input type="date" id="f_date"></div>
+<div><label>Водитель</label><select id="f_driver"></select></div>
 </div>
-<label>Рейс/маршрут</label><input id="f_route" placeholder="например: Краснодар-Киров-Ростов">
-<div class="row2">
-<div><label>Ставка, ₽</label><input id="f_rate" inputmode="decimal" placeholder="0"></div>
-<div><label>Километраж</label><input id="f_km" inputmode="decimal" placeholder="0"></div>
+<div style="margin-top:10px"><label>Рейс / маршрут</label><input type="text" id="f_route" placeholder="например: Морозовск-Уфа-Краснодар"></div>
+<div class="grid" style="margin-top:10px">
+<div><label>Ставка, ₽</label><input type="number" id="f_rate" step="0.01"></div>
+<div><label>Километраж</label><input type="number" id="f_km" step="1"></div>
+<div><label>Расход ДТ, л/100 км</label><input type="number" id="f_cons" step="0.01"></div>
+<div><label>Средний расход (настройки): <span id="hint_cons"></span> л/100 км</label><div></div></div>
 </div>
-<div class="row2">
-<div><label>Расход ДТ, л/100 км</label><input id="f_fuelRate" inputmode="decimal" placeholder="из настроек"></div>
-<div><label>&nbsp;</label><div class="hint">заполняется средним расходом автоматически</div></div>
+<fieldset style="margin-top:12px"><legend>Топливо</legend>
+<div class="grid3">
+<div><label>ДТ наше, литры</label><input type="number" id="f_ourL" step="1"></div>
+<div><label>ДТ наше, сумма ₽</label><input type="number" id="f_ourS" step="0.01"></div>
+<div></div>
+<div><label>ДТ карта, литры</label><input type="number" id="f_cardL" step="1"></div>
+<div><label>ДТ карта, сумма ₽</label><input type="number" id="f_cardS" step="0.01"></div>
+<div style="align-self:end"><small id="hint_card"></small></div>
+<div><label>ДТ нал, литры</label><input type="number" id="f_cashL" step="1"></div>
+<div><label>ДТ нал, сумма ₽</label><input type="number" id="f_cashS" step="0.01"></div>
+<div></div>
 </div>
-<h3>Топливо (литры + сумма)</h3>
-<div class="row3">
-<div><label>ДТ наше, л</label><input id="f_ourL" inputmode="decimal"></div>
-<div><label>ДТ наше сумм, ₽</label><input id="f_ourSum" inputmode="decimal"></div>
-<div class="hint" id="hintOur"></div>
+</fieldset>
+<fieldset><legend>Прочие расходы</legend>
+<div class="grid3">
+<div><label>Суточные, ₽</label><input type="number" id="f_perDiem" step="0.01"></div>
+<div><label>Суточные, дней</label><input type="number" id="f_days" step="1"></div>
+<div><label>Стоянки, ₽</label><input type="number" id="f_parking" step="0.01"></div>
+<div><label>Платка, ₽</label><input type="number" id="f_platka" step="0.01"></div>
+<div><label>Платон, ₽</label><input type="number" id="f_platon" step="0.01"></div>
+<div><label>Менты, ₽</label><input type="number" id="f_cops" step="0.01"></div>
+<div><label>Запчасти, ₽</label><input type="number" id="f_parts" step="0.01"></div>
+<div><label>Водителю, ₽</label><input type="number" id="f_pct" step="0.01"></div>
+<div><label>Процент из настроек: <span id="hint_pct"></span>% от (ставка − расходы)</label><div></div></div>
 </div>
-<div class="row3">
-<div><label>ДТ карта, л</label><input id="f_cardL" inputmode="decimal"></div>
-<div><label>ДТ карта сумм, ₽</label><input id="f_cardSum" inputmode="decimal"></div>
-<div class="hint" id="hintCard"></div>
+</fieldset>
+<div class="out">
+<div><small>Затраты нал</small><b id="out_cash">0</b></div>
+<div><small>Затраты всего</small><b id="out_total">0</b></div>
+<div><small>Затраты на км</small><b id="out_km">—</b></div>
+<div><small>Чистая прибыль</small><b id="out_net">0</b></div>
 </div>
-<div class="row3">
-<div><label>ДТ нал, л</label><input id="f_cashL" inputmode="decimal"></div>
-<div><label>ДТ нал сумм, ₽</label><input id="f_cashSum" inputmode="decimal"></div>
-<div class="hint" id="hintCash"></div>
+<div class="btnrow">
+<button class="p" id="btnSave">Сохранить рейс</button>
+<button class="s" id="btnCancelEdit" style="display:none">Отменить правку</button>
 </div>
-<h3>Прочие расходы</h3>
-<div class="row3">
-<div><label>Суточные, ₽</label><input id="f_perDiemSum" inputmode="decimal"></div>
-<div><label>Суточные дни</label><input id="f_perDiemDays" inputmode="decimal"></div>
-<div class="hint">сумма считается: дни × ставка из настроек</div>
-</div>
-<div class="row3">
-<div><label>Стоянки, ₽</label><input id="f_parking" inputmode="decimal"></div>
-<div><label>Платка, ₽</label><input id="f_platka" inputmode="decimal"></div>
-<div><label>Платон, ₽</label><input id="f_platon" inputmode="decimal"></div>
-</div>
-<div class="row3">
-<div><label>Менты, ₽</label><input id="f_menty" inputmode="decimal"></div>
-<div><label>Запчасти, ₽</label><input id="f_parts" inputmode="decimal"></div>
-<div><label>% водителю, ₽</label><input id="f_driverPay" inputmode="decimal"><div class="hint">считается от «ставка − расходы», можно перебить</div></div>
-</div>
-<div class="preview" id="preview"></div>
-<div class="actions">
-<button class="btn" id="btnSave">Сохранить рейс</button>
-<button class="btn sec" id="btnClear">Очистить форму</button>
-</div>
+<p class="note">Подсказки считаются автоматически: литры × цена из настроек, дни × суточные, процент от разницы «ставка − расходы». Впишете сумму вручную — она сохранится как есть, а автоподстановка для этого поля отключится до следующего рейса.</p>
 </div>
 </section>
 
-<section id="tab-trips" class="tab" style="display:none">
+<section id="tab-trips" style="display:none">
 <div class="card">
 <h2>Рейсы</h2>
-<div class="row3">
-<div><label>Год</label><select id="fYear"><option value="all">Все годы</option></select></div>
-<div><label>Месяц</label><select id="fMonth"><option value="all">Все месяцы</option></select></div>
-<div><label>Водитель</label><select id="fDriver"><option value="all">Все водители</option></select></div>
+<div class="grid3">
+<div><label>Год</label><select id="fltYear"></select></div>
+<div><label>Месяц</label><select id="fltMonth"></select></div>
+<div><label>Водитель</label><select id="fltDriver"></select></div>
 </div>
-<div class="actions">
-<button class="btn danger small" id="btnDedupe">Удалить дубликаты</button>
-<button class="btn sec small" id="btnExport">Экспорт в Excel (CSV)</button>
-<button class="btn sec small" id="btnImport">Импорт из CSV</button>
+<div class="btnrow">
+<button class="d" id="btnDedup">Удалить дубликаты</button>
+<button class="s" id="btnExport">Экспорт в Excel (CSV)</button>
+<button class="s" id="btnImport">Импорт из CSV</button>
+<input type="file" id="fileImport" accept=".csv,.txt" style="display:none">
 </div>
-<p class="hint">Импорт принимает CSV с заголовками (разделитель «;» или «,») — например, файл, скачанный из Яндекс Таблиц. Повторы и пустые строки пропускаются, водители не дублируются.</p>
-<div id="tripsList" class="tblwrap"></div>
-<div class="preview"><div><span>Рейсов за период:</span><b id="tCount">0</b></div><div><span>Чистая прибыль за период:</span><b id="tNet">0 ₽</b></div></div>
+<p class="note">Импорт принимает CSV с заголовками (разделитель «;» или «,») — например, файл, скачанный из Яндекс Таблиц. Повторы и пустые строки пропускаются.</p>
+<div id="tripList"></div>
+<div class="total-line"><span>Чистая прибыль за период:</span><span class="money" id="fltNet">0 ₽</span></div>
 </div>
 </section>
 
-<section id="tab-summary" class="tab" style="display:none">
+<section id="tab-summary" style="display:none">
 <div class="card">
 <h2>Сводка</h2>
-<div class="row2">
-<div><label>Год</label><select id="sYear"><option value="all">Все годы</option></select></div>
-<div><label>Месяц</label><select id="sMonth"><option value="all">Все месяцы</option></select></div>
-</div>
-<h3>По водителям</h3>
-<div id="sumDrivers" class="tblwrap"></div>
-<h3>По месяцам</h3>
-<div id="sumMonths" class="tblwrap"></div>
+<div class="grid"><div><label>Год</label><select id="sumYear"></select></div><div></div></div>
+<h3 style="margin:14px 0 6px">По водителям</h3>
+<div id="sumDrivers"></div>
+<h3 style="margin:14px 0 6px">По месяцам</h3>
+<div id="sumMonths"></div>
 </div>
 </section>
 
-<section id="tab-drivers" class="tab" style="display:none">
+<section id="tab-drivers" style="display:none">
 <div class="card">
 <h2>Водители</h2>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
-<input id="dName" placeholder="Фамилия, инициалы" style="flex:1;min-width:200px">
-<button class="btn" id="btnAddDriver" style="margin-top:0">Добавить</button>
+<div class="btnrow"><input type="text" id="newDriver" placeholder="Фамилия, инициалы" style="flex:1;min-width:180px"><button class="p" id="btnAddDriver">Добавить</button></div>
+<div id="driverList"></div>
+<h3 style="margin:18px 0 6px">Резервная копия</h3>
+<div class="btnrow">
+<button class="s" id="btnBackup">Скачать копию (JSON)</button>
+<button class="s" id="btnRestore">Восстановить из копии</button>
+<input type="file" id="fileRestore" accept=".json" style="display:none">
 </div>
-<div id="dlist"></div>
-<h3>Резервная копия</h3>
-<div class="actions">
-<button class="btn sec small" id="btnBackup">Скачать копию (JSON)</button>
-<button class="btn sec small" id="btnRestore">Восстановить из копии</button>
-</div>
-<input type="file" id="restoreFile" accept=".json" style="display:none">
+<p class="note">Копия сохраняет рейсы, водителей и настройки. Делайте её раз в одну-две недели.</p>
 </div>
 </section>
 
-<section id="tab-settings" class="tab" style="display:none">
+<section id="tab-settings" style="display:none">
 <div class="card">
 <h2>Базовые показатели</h2>
-<p class="hint">Эти значения подставляются в форму рейса сами: литры × цена топлива, дни × суточные, % от «ставка − расходы». В каждом рейсе цифру можно перебить вручную — тогда автоподстановка для неё отключится до следующего рейса.</p>
-<div class="row2">
-<div><label>Цена нашего ДТ, ₽/л</label><input id="s_priceOur" inputmode="decimal"></div>
-<div><label>Цена ДТ нал, ₽/л</label><input id="s_priceCash" inputmode="decimal"></div>
+<p class="note">Эти значения подставляются в форму рейса сами: литры × цена топлива, дни × суточные, процент от разницы «ставка − расходы». В каждом рейсе цифру можно перебить вручную — тогда автоподстановка для неё отключится до следующего рейса.</p>
+<div class="grid">
+<div><label>Цена нашего ДТ, ₽/л</label><input type="number" id="s_priceOur" step="0.01"></div>
+<div><label>Цена ДТ нал, ₽/л</label><input type="number" id="s_priceCash" step="0.01"></div>
+<div><label>Суточные, ₽/день</label><input type="number" id="s_perDiem" step="0.01"></div>
+<div><label>% водителю от (ставка − расходы), %</label><input type="number" id="s_pct" step="0.01"></div>
+<div><label>Средний расход ДТ, л/100 км</label><input type="number" id="s_cons" step="0.01"></div>
+<div><label>Цена ДТ по карте (считается по рейсам)</label><input type="text" id="s_priceCard" readonly style="background:#f0f5ef"></div>
 </div>
-<div class="row2">
-<div><label>Суточные, ₽/день</label><input id="s_perDiem" inputmode="decimal"></div>
-<div><label>% водителю (от «ставка − расходы»)</label><input id="s_driverPct" inputmode="decimal"></div>
-</div>
-<div class="row2">
-<div><label>Средний расход ДТ, л/100 км</label><input id="s_avgConsumption" inputmode="decimal"></div>
-<div><label>&nbsp;</label></div>
-</div>
-<p class="hint" id="cardPriceNote"></p>
-<div class="actions">
-<button class="btn" id="btnSaveSet">Сохранить настройки</button>
-<button class="btn sec" id="btnResetSet">Вернуть стандартные</button>
-</div>
-<p class="hint" id="defNote"></p>
+<div class="btnrow"><button class="p" id="btnSaveSet">Сохранить настройки</button><button class="s" id="btnResetSet">Вернуть стандартные</button></div>
+<p class="note">Цена по карте не задаётся вручную: приложение делит «сумму по карте ÷ литры» по всем заполненным рейсам. Заполнили рейс — цена пересчиталась и подставится подсказкой в следующий рейс.</p>
 </div>
 <div class="card">
 <h2>Как это работает</h2>
-<p class="calcnote">Ввели литры — сумма топлива посчитается по цене из настроек (по карте — по фактической средней цене ваших рейсов). Ввели дни — суточные посчитаются по ставке за день. Ввели ставку — процент водителю подставится от разницы «ставка минус все расходы». Если фактическая сумма отличается — впишите её в поле с суммой, она сохранится как есть.</p>
+<p class="note">Ввели литры — сумма топлива посчитается по цене из настроек. Ввели дни — суточные посчитаются по ставке за день. Ввели ставку — процент водителю подставится как подсказка от разницы «ставка − расходы». Если фактическая сумма отличается (например, топливо по другой цене) — просто впишите её в поле с суммой, она сохранится как есть.</p>
+</div>
+</section>
+
+
+<section id="tab-sync" style="display:none">
+<div class="card">
+<h2>Синхронизация с таблицей</h2>
+<p class="note">Подключается один раз. После этого рейсы хранятся в Google Таблице: рейсы водителей приходят сюда со статусом «новый», а всё, что вы добавляете здесь, уезжает в таблицу. Работает и без интернета — данные уйдут при следующей синхронизации.</p>
+<div class="grid">
+<div><label>Адрес сервера (оканчивается на /exec)</label><input type="url" id="svUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+<div><label>Ваше имя (руководитель)</label><input type="text" id="svName"></div>
+<div><label>Ваш PIN</label><input type="password" id="svPin" inputmode="numeric"></div>
+</div>
+<div class="btnrow">
+<button class="p" id="btnSvConnect">Подключить</button>
+<button class="p" id="btnSync">Синхронизировать сейчас</button>
+</div>
+<p class="note" id="svInfo"></p>
+<h3 style="margin:14px 0 6px">Как устроено</h3>
+<p class="note">• Рейсы водителей приходят со статусом «новый» — нажмите «Принять», впишите ставку и сумму водителю. «Отклонить» вернёт рейс водителю с вашим комментарием.<br>• Отклонённый рейс водитель исправит и отправит заново.<br>• Рейсы, внесённые вручную здесь или импортом CSV, при синхронизации тоже попадут в таблицу.<br>• Кнопка «Удалить» удаляет рейс и в таблице.</p>
 </div>
 </section>
 
 </main>
-
-<div class="modal" id="modal"><div class="mbox"><div id="ntext"></div><button class="btn" onclick="document.getElementById('modal').style.display='none'">Закрыть</button></div></div>
-<input type="file" id="csvFile" accept=".csv,text/csv" style="display:none">
+<div id="svMask" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20">
+ <div style="background:#fff;border-radius:14px;padding:18px;max-width:400px;width:calc(100% - 32px)">
+  <h2 style="font-size:18px;margin:0 0 8px">Принять рейс</h2>
+  <p class="note" id="svMInfo"></p>
+  <div class="grid">
+   <div><label>Ставка, ₽</label><input type="number" id="svMRate" step="0.01"></div>
+   <div><label>Водителю, ₽</label><input type="number" id="svMPct" step="0.01"></div>
+  </div>
+  <div class="btnrow">
+   <button class="p" id="svMYes">Принять</button>
+   <button class="d" id="svMNo" style="padding:10px 16px;font-size:14px">Отклонить</button>
+   <button class="s" id="svMClose">Отмена</button>
+  </div>
+ </div>
+</div>
+<div id="toast"><b>Уведомление</b><p id="toastMsg" style="margin:8px 0 0"></p><div style="text-align:right;margin-top:10px"><button onclick="hideToast()" style="background:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer">Закрыть</button></div></div>
 
 <script>
-'use strict';
-var $ = function(id){return document.getElementById(id);};
-var FIELDS=['date','driver','route','rate','km','fuelRate','ourL','ourSum','cardL','cardSum','cashL','cashSum','perDiemSum','perDiemDays','parking','platka','platon','menty','parts','driverPay'];
-var DEF_SET={priceOur:42,priceCash:38,perDiem:700,driverPct:15,avgConsumption:33};
-var S={trips:[],drivers:[],settings:Object.assign({},DEF_SET)};
-var editIdx=null;
-var managed={ourSum:false,cardSum:false,cashSum:false,perDiemSum:false,driverPay:false};
+var LS={trips:'pv_trips_v2',drivers:'pv_drivers_v2',settings:'pv_settings_v2'};
+var LSTRIPS=['pv_trips_v2','pv_trips'],LSDRV=['pv_drivers_v2','pv_drivers'],LSSET=['pv_settings_v2','pv_settings'];
+function loadAny(keys,d){for(var i=0;i<keys.length;i++){try{var v=JSON.parse(localStorage.getItem(keys[i]));if(v!=null)return v}catch(e){}}return d}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+var trips=loadAny(LSTRIPS,[]);
+var drivers=loadAny(LSDRV,[]);
+var settings=Object.assign({priceOur:42,priceCash:38,perDiem:700,pct:30,consumption:33},loadAny(LSSET,{}));
+var editId=null;
+var manual={ourS:false,cardS:false,cashS:false,perDiem:false,pct:false};
 
-function num(v){if(v===null||v===undefined)return 0;var s=String(v).trim();if(!s)return 0;var f=parseFloat(s.replace(/\u00a0/g,'').replace(/\s/g,'').replace(',','.'));return isNaN(f)?0:f;}
-function hasVal(v){return v!==null&&v!==undefined&&String(v).trim()!=='';}
-function pad2(n){return (n<10?'0':'')+n;}
-function parseDate(s){s=String(s||'').trim();if(!s)return '';var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return pad2(+m[3])+'.'+pad2(+m[2])+'.'+m[1];m=s.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{2,4})/);if(m){var d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=(y>50?1900:2000);if(mo>=1&&mo<=12&&d>=1&&d<=31)return pad2(d)+'.'+pad2(mo)+'.'+y;}return s;}
-function fmt(n){if(!isFinite(n))return '—';return n.toLocaleString('ru-RU',{maximumFractionDigits:2});}
-function r2(n){return Math.round(n*100)/100;}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function normName(n){return String(n||'').trim().replace(/\s+/g,' ');}
-function todayStr(){var d=new Date();return pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear();}
+function $(id){return document.getElementById(id)}
+function fmt(n){if(!isFinite(n))return '—';var r=Math.round(n*100)/100;return r.toLocaleString('ru-RU',{maximumFractionDigits:2})}
+function money(n){return fmt(n)+' ₽'}
+function parseNum(v){if(v==null)return 0;v=String(v).replace(/\u00A0/g,' ').replace(/\s+/g,'').replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0}
+function pad(n){return (n<10?'0':'')+n}
+function toast(msg){$('toastMsg').textContent=msg;$('toast').style.display='block'}
+function hideToast(){$('toast').style.display='none'}
 
-function load(){
- var keys=['pk_data_v3','pk_data_v2','pk_data','perevozki_data'];
- for(var i=0;i<keys.length;i++){
-  try{
-   var raw=localStorage.getItem(keys[i]);
-   if(!raw)continue;
-   var d=JSON.parse(raw);
-   if(!d)continue;
-   if(Array.isArray(d.trips)&&S.trips.length===0){S.trips=d.trips;S.drivers=Array.isArray(d.drivers)?d.drivers:[];S.settings=Object.assign({},DEF_SET,d.settings||{});}
-  }catch(e){}
+function cardPrice(){var s=0,l=0;for(var i=0;i<trips.length;i++){var t=trips[i];if(t.cardL>0&&t.cardS>0){s+=t.cardS;l+=t.cardL}}return l>0?s/l:null}
+
+function compute(t){
+ var cashTotal=(t.cashS||0)+(t.perDiem||0)+(t.parking||0)+(t.platka||0)+(t.cops||0)+(t.parts||0);
+ var total=cashTotal+(t.ourS||0)+(t.cardS||0)+(t.platon||0);
+ var exp=(t.ourS||0)+(t.cardS||0)+(t.cashS||0)+(t.perDiem||0)+(t.parking||0)+(t.platka||0)+(t.platon||0)+(t.cops||0)+(t.parts||0);
+ var pct=t.pct||0;
+ var perKm=(t.km>0)?(total+pct)/t.km:null;
+ var net=(t.rate||0)-total-pct;
+ return {cash:cashTotal,total:total,perKm:perKm,net:net,exp:exp};
+}
+
+function fillDriverSelects(){
+ var opts='<option value="">— выберите —</option>';
+ for(var i=0;i<drivers.length;i++){opts+='<option>'+esc(drivers[i])+'</option>'}
+ $('f_driver').innerHTML=opts;
+ var f='<option value="">Все водители</option>';
+ for(i=0;i<drivers.length;i++){f+='<option value="'+esc(drivers[i])+'">'+esc(drivers[i])+'</option>'}
+ $('fltDriver').innerHTML=f;
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function newTripForm(){
+ editId=null;$('formTitle').textContent='Новый рейс';$('btnCancelEdit').style.display='none';
+ manual={ourS:false,cardS:false,cashS:false,perDiem:false,pct:false};
+ ['f_date','f_route','f_rate','f_km','f_cons','f_ourL','f_ourS','f_cardL','f_cardS','f_cashL','f_cashS','f_perDiem','f_days','f_parking','f_platka','f_platon','f_cops','f_parts','f_pct'].forEach(function(id){$(id).value=''});
+ $('f_driver').value='';
+ $('f_cons').value=settings.consumption||'';
+ recalc();
+}
+
+function recalc(){
+ var g=function(id){return parseNum($(id).value)};
+ var rate=g('f_rate'),km=g('f_km'),ourL=g('f_ourL'),cardL=g('f_cardL'),cashL=g('f_cashL'),days=g('f_days');
+ if(!manual.ourS&&ourL>0)$('f_ourS').value=Math.round(ourL*(settings.priceOur||0)*100)/100||'';
+ if(!manual.cardS&&cardL>0){var cp=cardPrice();if(cp)$('f_cardS').value=Math.round(cardL*cp*100)/100}
+ if(!manual.cashS&&cashL>0)$('f_cashS').value=Math.round(cashL*(settings.priceCash||0)*100)/100||'';
+ if(!manual.perDiem&&days>0)$('f_perDiem').value=Math.round(days*(settings.perDiem||0)*100)/100||'';
+ var t=readTrip();
+ var cp2=cardPrice();
+ $('hint_card').textContent=(cp2?('≈ '+fmt(cp2)+' ₽/л'):'');
+ $('hint_pct').textContent=fmt(settings.pct||0);
+ $('hint_cons').textContent=fmt(settings.consumption||0);
+ var c=compute(t);
+ $('out_cash').textContent=money(c.cash);
+ $('out_total').textContent=money(c.total);
+ $('out_km').textContent=c.perKm!=null?fmt(c.perKm)+' ₽/км':'—';
+ $('out_net').textContent=money(c.net);
+}
+function readTrip(){
+ var g=function(id){return parseNum($(id).value)};
+ return {id:editId||null,date:$('f_date').value||'',driver:$('f_driver').value||'',route:$('f_route').value.trim(),rate:g('f_rate'),km:g('f_km'),cons:g('f_cons'),ourL:g('f_ourL'),ourS:g('f_ourS'),cardL:g('f_cardL'),cardS:g('f_cardS'),cashL:g('f_cashL'),cashS:g('f_cashS'),perDiem:g('f_perDiem'),days:g('f_days'),parking:g('f_parking'),platka:g('f_platka'),platon:g('f_platon'),cops:g('f_cops'),parts:g('f_parts'),pct:g('f_pct')};
+}
+function tripKey(t){return [t.driver,t.date,t.route,t.rate,t.km,t.ourL,t.ourS,t.cardL,t.cardS,t.cashL,t.cashS,t.perDiem,t.days,t.parking,t.platka,t.platon,t.cops,t.parts,t.pct].join('|')}
+
+function saveTrip(){
+ var t=readTrip();
+ if(!t.route&&!t.rate){toast('Заполните хотя бы маршрут или ставку');return}
+ var key=tripKey(t);
+ for(var i=0;i<trips.length;i++){if(trips[i].id!==editId&&tripKey(trips[i])===key){toast('Такой рейс уже сохранён — запись не добавлена');return}}
+ if(editId){for(i=0;i<trips.length;i++){if(trips[i].id===editId){t.id=editId;t.srv=trips[i].srv;t.dirty=true;trips[i]=t}}toast('Рейс обновлён')}
+ else{t.id=Date.now()+''+Math.floor(Math.random()*1000);trips.push(t);toast('Рейс сохранён: чистая '+money(compute(t).net))}
+ save(LS.trips,trips);
+ var b=$('btnSave');b.disabled=true;setTimeout(function(){b.disabled=false},1000);
+ newTripForm();renderAll();
+}
+
+function editTrip(id){
+ for(var i=0;i<trips.length;i++){if(trips[i].id===id){
+  var t=trips[i];editId=id;$('formTitle').textContent='Правка рейса';$('btnCancelEdit').style.display='';
+  ['ourL','ourS','cardL','cardS','cashL','cashS','perDiem','days','parking','platka','platon','cops','parts','pct','rate','km','cons'].forEach(function(k){var el=$('f_'+k);if(el)el.value=t[k]||''});
+  $('f_date').value=t.date||'';$('f_route').value=t.route||'';$('f_driver').value=t.driver||'';
+  manual={ourS:true,cardS:true,cashS:true,perDiem:true,pct:true};
+  showTab('trip');return;
+ }}
+}
+
+function delTrip(id){if(!confirm('Удалить рейс?'))return;
+ var t=null;for(var i=0;i<trips.length;i++){if(trips[i].id===id)t=trips[i]}
+ if(t&&t.srv&&sConnected()){sApi({action:'removeTrip',id:id}).then(function(){removeLocal(id)}).catch(function(e){toast('Не удалось удалить в таблице: '+e.message+' — рейс удалён только локально');removeLocal(id)});return}
+ removeLocal(id)}
+function removeLocal(id){trips=trips.filter(function(t){return t.id!==id});save(LS.trips,trips);renderAll()}
+
+function renderYears(){
+ var ys={};trips.forEach(function(t){if(t.date)ys[t.date.slice(0,4)]=1});
+ var opts='<option value="">Все годы</option>';Object.keys(ys).sort().forEach(function(y){opts+='<option value="'+y+'">'+y+' год</option>'});
+ $('fltYear').innerHTML=opts;$('sumYear').innerHTML=opts;
+}
+function renderMonths(){
+ var m=['Все месяцы','Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+ var opts='';for(var i=0;i<m.length;i++)opts+='<option value="'+i+'">'+m[i]+'</option>';
+ $('fltMonth').innerHTML=opts;
+}
+function filtered(){
+ var y=$('fltYear').value,mo=$('fltMonth').value,dv=$('fltDriver').value;
+ return trips.filter(function(t){
+  if(y&&(!t.date||t.date.slice(0,4)!==y))return false;
+  if(mo&&(!t.date||+t.date.slice(5,7)!==+mo))return false;
+  if(dv&&t.driver!==dv)return false;
+  return true;
+ }).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+}
+function renderTrips(){
+ var list=filtered();
+ if(!list.length){$('tripList').innerHTML='<p class="note">Рейсов за выбранный период нет. Нажмите «Рейс», чтобы добавить первый, или «Импорт из CSV», чтобы загрузить таблицу.</p>';$('fltNet').textContent='0 ₽';return}
+ var h='',net=0;
+ list.forEach(function(t){var c=compute(t);net+=c.net;
+  var st=t.srv?(t.status==='new'?'<span class="badge new">новый</span>':t.status==='rejected'?'<span class="badge rejected">отклонён</span>':'<span class="badge accepted">принят</span>'):''; 
+  if(t.status==='rejected'&&t.comment)st+='<div class="meta" style="color:#a12b21">'+esc(t.comment)+'</div>';
+  var acc=(t.srv&&t.status==='new')?'<button class="mini" onclick="acceptTrip(\''+t.id+'\')">Принять</button><button class="d" onclick="rejectTrip(\''+t.id+'\')">Отклонить</button>':'';
+  h+='<div class="rowline"><div class="info"><div class="route">'+(t.date?fmtDate(t.date)+' · ':'')+'· '+esc(t.driver||'—')+'</div><div class="route">'+esc(t.route||'(без названия)')+'</div><div class="meta">ставка '+money(t.rate)+' · затраты '+money(c.total)+' · водителю '+money(t.pct)+'</div>'+(st?'<div style="margin-top:4px">'+st+'</div>':'')+'</div><div class="acts"><span class="money">'+money(c.net)+'</span>'+acc+'<button class="mini" onclick="editTrip(\''+t.id+'\')">Изменить</button><button class="d" onclick="delTrip(\''+t.id+'\')">Удалить</button></div></div>';});
+ $('tripList').innerHTML=h;$('fltNet').textContent=money(net);
+}
+function fmtDate(iso){var p=iso.split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:iso}
+
+function renderSummary(){
+ var y=$('sumYear').value;
+ var list=trips.filter(function(t){return !y||(t.date&&t.date.slice(0,4)===y)});
+ var byD={},byM={};
+ list.forEach(function(t){var c=compute(t);
+  var d=t.driver||'—';if(!byD[d])byD[d]={n:0,rate:0,exp:0,pct:0,net:0};byD[d].n++;byD[d].rate+=t.rate||0;byD[d].exp+=c.total;byD[d].pct+=t.pct||0;byD[d].net+=c.net;
+  if(t.date){var m=t.date.slice(0,7);if(!byM[m])byM[m]={n:0,rate:0,net:0};byM[m].n++;byM[m].rate+=t.rate||0;byM[m].net+=c.net;}
+ });
+ var h='<table><tr><th class="l">Водитель</th><th>Рейсы</th><th>Ставки, ₽</th><th>Затраты, ₽</th><th>Водителю, ₽</th><th>Прибыль, ₽</th></tr>';
+ var T={n:0,rate:0,exp:0,pct:0,net:0};
+ Object.keys(byD).sort().forEach(function(d){var s=byD[d];T.n+=s.n;T.rate+=s.rate;T.exp+=s.exp;T.pct+=s.pct;T.net+=s.net;
+  h+='<tr><td class="l">'+esc(d)+'</td><td>'+s.n+'</td><td>'+fmt(s.rate)+'</td><td>'+fmt(s.exp)+'</td><td>'+fmt(s.pct)+'</td><td style="color:#2f6b3c;font-weight:bold">'+fmt(s.net)+'</td></tr>'});
+ h+='<tr class="itog"><td class="l">Итого</td><td>'+T.n+'</td><td>'+fmt(T.rate)+'</td><td>'+fmt(T.exp)+'</td><td>'+fmt(T.pct)+'</td><td>'+fmt(T.net)+'</td></tr></table>';
+ $('sumDrivers').innerHTML=h;
+ h='<table><tr><th class="l">Месяц</th><th>Рейсы</th><th>Ставки, ₽</th><th>Прибыль, ₽</th></tr>';
+ var M={n:0,rate:0,net:0};
+ Object.keys(byM).sort().forEach(function(m){var s=byM[m];M.n+=s.n;M.rate+=s.rate;M.net+=s.net;
+  h+='<tr><td class="l">'+m+'</td><td>'+s.n+'</td><td>'+fmt(s.rate)+'</td><td style="color:#2f6b3c;font-weight:bold">'+fmt(s.net)+'</td></tr>'});
+ h+='<tr class="itog"><td class="l">Итого</td><td>'+M.n+'</td><td>'+fmt(M.rate)+'</td><td>'+fmt(M.net)+'</td></tr></table>';
+ $('sumMonths').innerHTML=h;
+}
+
+function renderDrivers(){
+ var h='';
+ if(!drivers.length)h='<p class="note">Водителей пока нет — добавьте первого выше.</p>';
+ drivers.forEach(function(d){
+  var n=0;trips.forEach(function(t){if(t.driver===d)n++});
+  h+='<div class="rowline"><div class="info"><div class="route">'+esc(d)+'</div><div class="meta">рейсов: '+n+'</div></div><div class="acts"><button class="d" onclick="delDriver(\''+esc(d)+'\')">Удалить</button></div></div>';
+ });
+ $('driverList').innerHTML=h;
+}
+function addDriver(){var v=$('newDriver').value.trim();if(!v)return;if(drivers.indexOf(v)<0){drivers.push(v);save(LS.drivers,drivers);fillDriverSelects();renderDrivers()}$('newDriver').value=''}
+
+function delDriver(d){if(!confirm('Удалить водителя «'+d+'»? Рейсы останутся.'))return;drivers=drivers.filter(function(x){return x!==d});save(LS.drivers,drivers);fillDriverSelects();renderDrivers()}
+
+function renderSettings(){
+ $('s_priceOur').value=settings.priceOur;$('s_priceCash').value=settings.priceCash;
+ $('s_perDiem').value=settings.perDiem;$('s_pct').value=settings.pct;$('s_cons').value=settings.consumption;
+ var cp=cardPrice();$('s_priceCard').value=cp?fmt(cp)+' ₽/л':'пока нет данных по рейсам';
+}
+
+function dedup(){
+ var seen={},keep=[];
+ trips.forEach(function(t){var k=tripKey(t);if(seen[k])return;seen[k]=1;keep.push(t)});
+ if(keep.length===trips.length){toast('Дубликатов не найдено');return}
+ var removed=trips.length-keep.length;
+ if(!confirm('Найдено дубликатов: '+removed+'. Удалить их?'))return;
+ trips=keep;save(LS.trips,trips);renderAll();toast('Удалено дубликатов: '+removed);
+}
+function csvCell(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function numCsv(v){if(!v)return '';var r=Math.round(v*100)/100;return (''+r).replace('.',',')}
+
+function exportCsv(){
+ var cols=[['driver','Водитель'],['date','Число'],['route','Рейс/маршрут'],['rate','Ставка'],['km','Километраж'],['cons','расход ДТ'],['ourS','ДТ наше сумм'],['ourL','ДТ наше'],['cardS','ДТ карта сумм'],['cardL','ДТ карта'],['cashS','ДТ нал сумм'],['cashL','Дт нал'],['perDiem','Суточные'],['days','Суточные дни'],['parking','Стоянки'],['platka','Платка'],['platon','Платон'],['cops','Менты'],['parts','Запчасти'],['pct','% водиле']];
+ var head=cols.map(function(c){return csvCell(c[1])}).concat(['Затраты нал','Затраты','Затраты на км','Итого чистая']).join(';');
+ var lines=[head];
+ trips.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')}).forEach(function(t){
+  var c=compute(t);
+  var row=cols.map(function(cn){var v=t[cn[0]];return csvCell(cn[0]==='date'?(v||''):numCsv(v))});
+  row.push(numCsv(c.cash),numCsv(c.total),numCsv(c.perKm),numCsv(c.net));
+  lines.push(row.join(';'));
+ });
+ var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki.csv';a.click();
+ toast('Файл perevozki.csv скачан');
+}
+
+var ALIAS={driver:['водитель'],date:['число','дата'],route:['рейс/маршрут','маршрут','рейс'],rate:['ставка','сумма','доход'],km:['километраж','км'],cons:['расход дт'],ourS:['дт наше сумм','дт наше, сумм','топливо сумм','топливо'],ourL:['дт наше','дт наше л'],cardS:['дт карта сумм','дт карта, сумм'],cardL:['дт карта','дт карта л'],cashS:['дт нал сумм','дт нал, сумм'],cashL:['дт нал','дт нал л'],perDiem:['суточные'],days:['суточные дни'],parking:['стоянки'],platka:['платка'],platon:['платон'],cops:['менты'],parts:['запчасти'],pct:['% водиле','водителю','% водителю']};
+function normHeader(s){return String(s||'').replace(/^\uFEFF/,'').replace(/ё/g,'е').toLowerCase().replace(/\s+/g,' ').trim()}
+
+function parseCSVText(text){
+ text=text.replace(/^\uFEFF/,'');
+ var nl=text.indexOf('\n');var first=nl<0?text:text.slice(0,nl);
+ var sc=(first.match(/;/g)||[]).length,cm=(first.match(/,/g)||[]).length;
+ var D=sc>=cm?';':',';
+ var rows=[],row=[],cur='',q=false;
+ for(var i=0;i<text.length;i++){var c=text[i];
+  if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c=='"')q=true;
+  else if(c===D){row.push(cur);cur=''}
+  else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+  else if(c=='\r'){}
+  else cur+=c;
  }
- dedupeDrivers();dedupeTrips();persist();
-}
-function persist(){try{localStorage.setItem('pk_data_v3',JSON.stringify(S));}catch(e){}}
-function dedupeDrivers(){
- var seen={},out=[];
- S.drivers.forEach(function(n){var k=normName(n);if(k&&!seen[k]){seen[k]=1;out.push(k);}});
- S.drivers=out;
-}
-function tripKey(t){return FIELDS.map(function(f){var v=t[f];return (v===null||v===undefined)?'':String(v).trim().toLowerCase();}).join('|');}
-function dedupeTrips(){var seen={},out=[];S.trips.forEach(function(t){var k=tripKey(t);if(!seen[k]){seen[k]=1;out.push(t);}});S.trips=out;}
-
-function cardPrice(){
- var xs=[];
- S.trips.forEach(function(t){var l=num(t.cardL),s=num(t.cardSum);if(l>0&&s>0)xs.push(s/l);});
- if(!xs.length)return null;
- return xs.reduce(function(a,b){return a+b;},0)/xs.length;
+ if(cur!==''||row.length){row.push(cur);rows.push(row)}
+ return rows;
 }
 
-function calcTrip(t){
- var st=S.settings,cp=cardPrice();
- var our=hasVal(t.ourSum)?num(t.ourSum):(num(t.ourL)?r2(num(t.ourL)*st.priceOur):0);
- var card=hasVal(t.cardSum)?num(t.cardSum):((num(t.cardL)&&cp)?r2(num(t.cardL)*cp):0);
- var cash=hasVal(t.cashSum)?num(t.cashSum):(num(t.cashL)?r2(num(t.cashL)*st.priceCash):0);
- var pd=hasVal(t.perDiemSum)?num(t.perDiemSum):(num(t.perDiemDays)?r2(num(t.perDiemDays)*st.perDiem):0);
- var nal=r2(cash+pd+num(t.parking)+num(t.platka)+num(t.menty)+num(t.parts));
- var total=r2(our+card+nal+num(t.platon));
- var dp=hasVal(t.driverPay)?num(t.driverPay):(num(t.rate)?r2(st.driverPct/100*(num(t.rate)-total)):0);
- var perKm=num(t.km)?r2((total+dp)/num(t.km)):0;
- var net=r2(num(t.rate)-total-dp);
- return {our:our,card:card,cash:cash,pd:pd,nal:nal,total:total,dp:dp,perKm:perKm,net:net};
+function parseDate(s){
+ s=String(s||'').trim();
+ var m=s.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{2,4})$/);
+ if(m){var d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>=1&&mo<=12&&d>=1&&d<=31)return y+'-'+pad(mo)+'-'+pad(d)}
+ return '';
+}
+function importCsv(file){
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var rows=parseCSVText(r.result).filter(function(rr){return rr.some(function(c){return String(c).trim()!==''})});
+   if(!rows.length){toast('Файл пуст');return}
+   var hdr=rows[0].map(normHeader);
+   var map={};
+   Object.keys(ALIAS).forEach(function(f){for(var i=0;i<hdr.length;i++){if(ALIAS[f].indexOf(hdr[i])>=0){map[f]=i;break}}});
+   var mapped=Object.keys(map).length;
+   if(!map.route&&!map.rate&&!map.km){
+    toast('Заголовки не распознаны ('+mapped+' колонок). Первая строка файла: «'+rows[0].slice(0,6).join(';')+'…». Пришлите её мне — добавлю названия.');
+    return;
+   }
+   var added=0,dups=0,empty=0;var seen={};
+   trips.forEach(function(t){seen[tripKey(t)]=1});
+   var newDrivers=[];
+   for(var i=1;i<rows.length;i++){
+    var row=rows[i];var get=function(f){return map[f]!=null?(row[map[f]]||''):''};
+    var route=String(get('route')).trim();
+    var rate=parseNum(get('rate')),km=parseNum(get('km'));
+    if(!route&&!rate&&!km){empty++;continue}
+    var t={id:Date.now()+''+i+Math.floor(Math.random()*1000),date:parseDate(get('date')),driver:String(get('driver')).trim(),route:route,rate:rate,km:km,cons:parseNum(get('cons')),ourL:parseNum(get('ourL')),ourS:parseNum(get('ourS')),cardL:parseNum(get('cardL')),cardS:parseNum(get('cardS')),cashL:parseNum(get('cashL')),cashS:parseNum(get('cashS')),perDiem:parseNum(get('perDiem')),days:parseNum(get('days')),parking:parseNum(get('parking')),platka:parseNum(get('platka')),platon:parseNum(get('platon')),cops:parseNum(get('cops')),parts:parseNum(get('parts')),pct:parseNum(get('pct'))};
+    var k=tripKey(t);
+    if(seen[k]){dups++;continue}
+    seen[k]=1;trips.push(t);added++;
+    if(t.driver&&drivers.indexOf(t.driver)<0)newDrivers.push(t.driver);
+   }
+   if(newDrivers.length){drivers=drivers.concat(newDrivers);save(LS.drivers,drivers);fillDriverSelects()}
+   save(LS.trips,trips);renderAll();
+   var msg='Импортировано рейсов: '+added+'. Пропущено: повторов '+dups+', пустых '+empty+'.';
+   if(!added&&!dups&&empty>0)msg+=' Похоже, заголовки не совпали — напишите мне первую строку файла.';
+   toast(msg);
+  }catch(e){toast('Ошибка чтения файла: '+e.message)}
+ };
+ r.readAsText(file,'utf-8');
 }
 
-function notify(msg){$('ntext').textContent=msg;$('modal').style.display='flex';}
+function backup(){
+ var blob=new Blob([JSON.stringify({trips:trips,drivers:drivers,settings:settings},null,1)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki_backup.json';a.click();
+ toast('Копия скачана: perevozki_backup.json');
+}
+function restore(file){
+ var r=new FileReader();
+ r.onload=function(){
+  try{var d=JSON.parse(r.result);
+   if(d.trips)trips=d.trips;if(d.drivers)drivers=d.drivers;if(d.settings)settings=Object.assign(settings,d.settings);
+   save(LS.trips,trips);save(LS.drivers,drivers);save(LS.settings,settings);renderAll();toast('Данные восстановлены: рейсов '+(d.trips?d.trips.length:0));
+  }catch(e){toast('Файл копии не читается')}
+ };
+ r.readAsText(file,'utf-8');
+}
 
-/* ---------- вкладки ---------- */
 function showTab(name){
- var secs=document.querySelectorAll('.tab');
- for(var i=0;i<secs.length;i++)secs[i].style.display='none';
- $('tab-'+name).style.display='block';
- var bs=document.querySelectorAll('.nav-btn');
- for(var j=0;j<bs.length;j++)bs[j].classList.toggle('active',bs[j].getAttribute('data-tab')===name);
+ ['trip','trips','summary','drivers','settings','sync'].forEach(function(t){
+  $('tab-'+t).style.display=(t===name)?'':'none';
+  var btn=document.querySelector('nav button[data-tab="'+t+'"]');if(btn)btn.classList.toggle('act',t===name);
+ });
  if(name==='trips')renderTrips();
  if(name==='summary')renderSummary();
  if(name==='drivers')renderDrivers();
  if(name==='settings')renderSettings();
+ if(name==='sync')renderSync();
+ if(name==='trip'&&editId===null&&!$('f_route').value&&!$('f_rate').value)recalc();
 }
+function renderAll(){renderYears();renderTrips();renderSummary();renderDrivers();renderSettings()}
 
-/* ---------- водители ---------- */
-function renderDrivers(){
- var box=$('dlist');
- if(!S.drivers.length){box.innerHTML='<p class="muted" style="margin-top:12px">Водителей пока нет. Добавьте первого.</p>';return;}
- var cnt={};
- S.trips.forEach(function(t){var k=normName(t.driver);if(k)cnt[k]=(cnt[k]||0)+1;});
- var html='';
- S.drivers.forEach(function(d,i){
-  html+='<div class="row"><div><b>'+esc(d)+'</b><div class="muted">рейсов: '+(cnt[d]||0)+'</div></div><button class="btn small danger" data-del="'+i+'">Удалить</button></div>';
- });
- box.innerHTML=html;
- var bs=box.querySelectorAll('[data-del]');
- for(var i=0;i<bs.length;i++){(function(b){
-  b.onclick=function(){
-   var idx=+b.getAttribute('data-del');
-   var name=S.drivers[idx];
-   if(confirm('Удалить водителя «'+name+'»? Сами рейсы останутся в списке.')){
-    S.drivers.splice(idx,1);persist();renderDrivers();fillDriverList();
-   }
-  };
- })(bs[i]);}
-}
-function fillDriverList(){
- var dl=$('dl_drivers');dl.innerHTML='';
- S.drivers.forEach(function(d){var o=document.createElement('option');o.value=d;dl.appendChild(o);});
-}
-
-/* ---------- форма рейса ---------- */
-function formTrip(){
- var t={};
- FIELDS.forEach(function(f){
-  var el=$('f_'+f);if(!el)return;
-  var v=el.value.trim();
-  t[f]= v==='' ? null : (f==='date'?parseDate(v):(f==='driver'?normName(v):(f==='route'?v:num(v))));
- });
- return t;
-}
-function recalc(){
- var t=formTrip(),c=calcTrip(t);
- $('preview').innerHTML=
-  '<div><span>Затраты нал (нал + суточные + стоянки + платка + менты + запчасти):</span><b>'+fmt(c.nal)+' ₽</b></div>'+
-  '<div><span>Затраты всего (+ ДТ наше, карта, Платон):</span><b>'+fmt(c.total)+' ₽</b></div>'+
-  '<div><span>Водителю:</span><b>'+fmt(c.dp)+' ₽</b></div>'+
-  '<div><span>Затраты на км:</span><b>'+fmt(c.perKm)+' ₽/км</b></div>'+
-  '<div><span>Чистая прибыль:</span><b>'+fmt(c.net)+' ₽</b></div>';
- if(!managed.driverPay&&num(t.rate)>0&&c.dp){$('f_driverPay').value=String(c.dp);}
-}
-function autoFill(srcId,targetId,price){
- if(managed[targetId])return;
- var l=num($('f_'+srcId).value);
- $('f_'+targetId).value=(l&&price)?String(r2(l*price)):'';
-}
-function clearForm(){
- FIELDS.forEach(function(f){var el=$('f_'+f);if(el)el.value='';});
- Object.keys(managed).forEach(function(k){managed[k]=false;});
- editIdx=null;$('formTitle').textContent='Новый рейс';
- $('f_date').value=todayStr();
- $('f_fuelRate').placeholder='из настроек';
- recalc();
-}
-function loadTripToForm(i){
- var t=S.trips[i];if(!t)return;
- FIELDS.forEach(function(f){
-  var el=$('f_'+f);if(!el)return;
-  var v=t[f];el.value=(v===null||v===undefined)?'':String(v);
- });
- managed.ourSum=hasVal(t.ourSum);managed.cardSum=hasVal(t.cardSum);managed.cashSum=hasVal(t.cashSum);
- managed.perDiemSum=hasVal(t.perDiemSum);managed.driverPay=hasVal(t.driverPay);
- editIdx=i;$('formTitle').textContent='Рейс от '+parseDate(t.date);
- showTab('trip');recalc();
-}
-function saveTrip(){
- var btn=$('btnSave');
- if(btn.disabled)return;
- btn.disabled=true;setTimeout(function(){btn.disabled=false;},1000);
- var t=formTrip();
- if(!hasVal(t.date)){notify('Укажите дату рейса.');return;}
- if(!hasVal(t.driver)){notify('Укажите водителя.');return;}
- if(!hasVal(t.route)&&!num(t.rate)){notify('Заполните маршрут или ставку.');return;}
- var c=calcTrip(t);
- if(!hasVal(t.ourSum)&&num(t.ourL))t.ourSum=r2(num(t.ourL)*S.settings.priceOur);
- if(!hasVal(t.cardSum)&&num(t.cardL)&&cardPrice())t.cardSum=r2(num(t.cardL)*cardPrice());
- if(!hasVal(t.cashSum)&&num(t.cashL))t.cashSum=r2(num(t.cashL)*S.settings.priceCash);
- if(!hasVal(t.perDiemSum)&&num(t.perDiemDays))t.perDiemSum=r2(num(t.perDiemDays)*S.settings.perDiem);
- var nd=normName(t.driver);
- if(S.drivers.indexOf(nd)<0){S.drivers.push(nd);}
- var k=tripKey(t);
- var dup=false;
- for(var i=0;i<S.trips.length;i++){if(tripKey(S.trips[i])===k&&i!==editIdx){dup=true;break;}}
- if(dup){notify('Такой рейс уже сохранён — запись не добавлена. Если это действительно другой рейс, измените дату или примечание в маршруте.');return;}
- if(editIdx!==null){S.trips[editIdx]=t;editIdx=null;$('formTitle').textContent='Новый рейс';}
- else{S.trips.push(t);}
- clearForm();persist();fillDriverList();notify('Рейс сохранён.');
-}
-
-/* ---------- рейсы: список ---------- */
-function buildYearOptions(el){
- var ys={},cur=el.value;
- S.trips.forEach(function(t){var p=parseDate(t.date).match(/\.(\d{4})$/);if(p)ys[p[1]]=1;});
- var arr=Object.keys(ys).sort().reverse();
- var html='<option value="all">Все годы</option>';
- arr.forEach(function(y){html+='<option value="'+y+'"'+(y===cur?' selected':'')+'>'+y+'</option>';});
- el.innerHTML=html;
- if(cur!=='all'&&arr.indexOf(cur)<0)el.value='all';
-}
-function buildMonthOptions(el){
- var names=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
- var cur=el.value,html='<option value="all">Все месяцы</option>';
- for(var i=1;i<=12;i++)html+='<option value="'+pad2(i)+'"'+(pad2(i)===cur?' selected':'')+'>'+names[i-1]+'</option>';
- el.innerHTML=html;el.value=cur||'all';
-}
-function buildDriverOptions(el){
- var cur=el.value,html='<option value="all">Все водители</option>';
- S.drivers.forEach(function(d){html+='<option value="'+esc(d)+'"'+(d===cur?' selected':'')+'>'+esc(d)+'</option>';});
- el.innerHTML=html;el.value=cur||'all';
-}
-function filteredTrips(){
- var y=$('fYear').value,mo=$('fMonth').value,dv=normName($('fDriver').value);
- var out=S.trips.filter(function(t){
-  var d=parseDate(t.date),p=d.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-  var yy=p?p[3]:'',mm=p?p[2]:'';
-  if(y!=='all'&&yy!==y)return false;
-  if(mo!=='all'&&mm!==mo)return false;
-  if(dv!=='all'&&normName(t.driver)!==dv)return false;
-  return true;
- });
- out.sort(function(a,b){return parseDate(b.date).localeCompare(parseDate(a.date));});
- return out;
-}
-function renderTrips(){
- buildYearOptions($('fYear'));buildMonthOptions($('fMonth'));buildDriverOptions($('fDriver'));
- var list=filteredTrips(),box=$('tripsList');
- if(!list.length){box.innerHTML='<p class="muted" style="margin-top:14px">Рейсов за выбранный период нет. Нажмите «+ Рейс», чтобы добавить первый.</p>';}
- else{
-  var html='<table><thead><tr><th>Дата</th><th>Водитель</th><th>Маршрут</th><th>Ставка</th><th>Затраты</th><th>Водителю</th><th>Чистая</th><th></th></tr></thead><tbody>';
-  list.forEach(function(t){
-   var i=S.trips.indexOf(t),c=calcTrip(t);
-   html+='<tr><td>'+esc(parseDate(t.date))+'</td><td>'+esc(t.driver||'—')+'</td><td class="wrap">'+esc(t.route||'')+'</td><td>'+fmt(num(t.rate))+'</td><td>'+fmt(c.total)+'</td><td>'+fmt(c.dp)+'</td><td><b>'+fmt(c.net)+'</b></td>'+
-   '<td class="rowbtns"><button class="btn sec small" data-edit="'+i+'">Изменить</button><button class="btn small danger" data-del="'+i+'">Удалить</button></td></tr>';
-  });
-  html+='</tbody></table>';
-  box.innerHTML=html;
-  var bs=box.querySelectorAll('[data-edit]');
-  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){loadTripToForm(+this.getAttribute('data-edit'));};
-  var ds=box.querySelectorAll('[data-del]');
-  for(var j=0;j<ds.length;j++){(function(b){
-   b.onclick=function(){
-    var idx=+b.getAttribute('data-del');
-    if(confirm('Удалить этот рейс?')){S.trips.splice(idx,1);persist();renderTrips();renderSummary();}
-   };
-  })(ds[j]);}
- }
- var net=0;list.forEach(function(t){net+=calcTrip(t).net;});
- $('tCount').textContent=String(list.length);
- $('tNet').textContent=fmt(net)+' ₽';
-}
-
-/* ---------- сводка ---------- */
-function summaryFiltered(){
- var y=$('sYear').value,mo=$('sMonth').value;
- return S.trips.filter(function(t){
-  var p=parseDate(t.date).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-  var yy=p?p[3]:'',mm=p?p[2]:'';
-  if(y!=='all'&&yy!==y)return false;
-  if(mo!=='all'&&mm!==mo)return false;
-  return true;
- });
-}
-function renderSummary(){
- buildYearOptions($('sYear'));buildMonthOptions($('sMonth'));
- var list=summaryFiltered();
- var byD={},byM={};
- list.forEach(function(t){
-  var c=calcTrip(t);
-  var d=normName(t.driver)||'—';
-  var m=parseDate(t.date);
-  var mm=m.slice(3,5)+'.'+m.slice(6,10);
-  if(!byD[d])byD[d]={n:0,inc:0,dp:0,cost:0,net:0,km:0,tot:0};
-  var o=byD[d];o.n++;o.inc+=num(t.rate);o.dp+=c.dp;o.cost+=c.total;o.net+=c.net;o.km+=num(t.km);o.tot+=c.total+c.dp;
-  if(!byM[mm])byM[mm]={n:0,inc:0,cost:0,net:0};
-  var q=byM[mm];q.n++;q.inc+=num(t.rate);q.cost+=c.total;q.net+=c.net;
- });
- var html='<table><thead><tr><th>Водитель</th><th>Рейсы</th><th>Доход</th><th>Водителю</th><th>Затраты</th><th>Чистая</th><th>Затраты на км</th></tr></thead><tbody>';
- var tk={n:0,inc:0,dp:0,cost:0,net:0,km:0,tot:0};
- Object.keys(byD).sort().forEach(function(d){
-  var o=byD[d];tk.n+=o.n;tk.inc+=o.inc;tk.dp+=o.dp;tk.cost+=o.cost;tk.net+=o.net;tk.km+=o.km;tk.tot+=o.tot;
-  html+='<tr><td>'+esc(d)+'</td><td>'+o.n+'</td><td>'+fmt(o.inc)+'</td><td>'+fmt(o.dp)+'</td><td>'+fmt(o.cost)+'</td><td><b>'+fmt(o.net)+'</b></td><td>'+(o.km?fmt(o.tot/o.km):'—')+'</td></tr>';
- });
- html+='</tbody><tfoot><tr><td>Итого</td><td>'+tk.n+'</td><td>'+fmt(tk.inc)+'</td><td>'+fmt(tk.dp)+'</td><td>'+fmt(tk.cost)+'</td><td>'+fmt(tk.net)+'</td><td>'+(tk.km?fmt(tk.tot/tk.km):'—')+'</td></tr></tfoot></table>';
- $('sumDrivers').innerHTML=html;
- var mh='<table><thead><tr><th>Месяц</th><th>Рейсы</th><th>Доход</th><th>Затраты</th><th>Чистая</th></tr></thead><tbody>';
- var mk={n:0,inc:0,cost:0,net:0};
- Object.keys(byM).sort().forEach(function(m){
-  var q=byM[m];mk.n+=q.n;mk.inc+=q.inc;mk.cost+=q.cost;mk.net+=q.net;
-  html+='';
-  mh+='<tr><td>'+m+'</td><td>'+q.n+'</td><td>'+fmt(q.inc)+'</td><td>'+fmt(q.cost)+'</td><td><b>'+fmt(q.net)+'</b></td></tr>';
- });
- mh+='</tbody><tfoot><tr><td>Итого</td><td>'+mk.n+'</td><td>'+fmt(mk.inc)+'</td><td>'+fmt(mk.cost)+'</td><td>'+fmt(mk.net)+'</td></tr></tfoot></table>';
- $('sumMonths').innerHTML=mh;
-}
-
-/* ---------- настройки ---------- */
-function renderSettings(){
- $('s_priceOur').value=S.settings.priceOur;
- $('s_priceCash').value=S.settings.priceCash;
- $('s_perDiem').value=S.settings.perDiem;
- $('s_driverPct').value=S.settings.driverPct;
- $('s_avgConsumption').value=S.settings.avgConsumption;
- updateCardNote();
-}
-function updateCardNote(){
- var cp=cardPrice();
- $('cardPriceNote').textContent = cp ? ('Цена ДТ по карте считается автоматически по вашим рейсам, где указаны и литры, и сумма: сейчас ≈ '+fmt(cp)+' ₽/л. Заполнили новый рейс — цена пересчитается.') : ('Цена ДТ по карте появится автоматически, как только в рейсах будут заполнены и литры, и сумма по карте.');
- $('defNote').textContent='Стандартные значения: ДТ наше '+DEF_SET.priceOur+' ₽/л, ДТ нал '+DEF_SET.priceCash+' ₽/л, суточные '+DEF_SET.perDiem+' ₽/день, водителю '+DEF_SET.driverPct+'%, расход '+DEF_SET.avgConsumption+' л/100 км.';
-}
-function readSettings(){
- S.settings.priceOur=num($('s_priceOur').value);
- S.settings.priceCash=num($('s_priceCash').value);
- S.settings.perDiem=num($('s_perDiem').value);
- S.settings.driverPct=num($('s_driverPct').value);
- S.settings.avgConsumption=num($('s_avgConsumption').value);
- persist();updateCardNote();
-}
-
-/* ---------- CSV ---------- */
-var CSV_HEADERS=['Водитель','Число','Рейс/маршрут','Ставка','Километраж','расход ДТ','ДТ наше сумм','ДТ наше','ДТ карта сумм','ДТ карта','ДТ нал сумм','Дт нал','Суточные','Суточные дни','Стоянки','Платка','Платон','Менты','Запчасти','% водиле','Затраты','Итого чистая'];
-function csvCell(v){var s=(v===null||v===undefined)?'':String(v);if(/[;"\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';return s;}
-function csvNum(n){if(n===null||n===undefined||n==='')return '';var s=String(n);return s.replace('.',',');}
-function exportCSV(){
- var rows=[CSV_HEADERS.slice()];
- var list=S.trips.slice().sort(function(a,b){return parseDate(a.date).localeCompare(parseDate(b.date));});
- list.forEach(function(t){
-  var c=calcTrip(t);
-  rows.push([t.driver||'',parseDate(t.date),t.route||'',csvNum(num(t.rate)),csvNum(num(t.km)),csvNum(num(t.fuelRate)),csvNum(c.our),csvNum(num(t.ourL)),csvNum(c.card),csvNum(num(t.cardL)),csvNum(c.cash),csvNum(num(t.cashL)),csvNum(c.pd),csvNum(num(t.perDiemDays)),csvNum(num(t.parking)),csvNum(num(t.platka)),csvNum(num(t.platon)),csvNum(num(t.menty)),csvNum(num(t.parts)),csvNum(c.dp),csvNum(c.total),csvNum(c.net)]);
- });
- var text='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';');}).join('\r\n');
- var blob=new Blob([text],{type:'text/csv;charset=utf-8'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki_export.csv';a.click();
-}
-function parseCSVLine(line,delim){
- var out=[],cur='',q=false;
- for(var i=0;i<line.length;i++){
-  var ch=line[i];
-  if(q){
-   if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++;}else{q=false;}}
-   else cur+=ch;
-  }else{
-   if(ch==='"')q=true;
-   else if(ch===delim){out.push(cur);cur='';}
-   else cur+=ch;
-  }
- }
- out.push(cur);return out;
-}
-var HDR_MAP={'водитель':'driver','число':'date','дата':'date','рейс/маршрут':'route','рейс':'route','маршрут':'route','ставка':'rate','километраж':'km','км':'km','расход дт':'fuelRate','дт наше сумм':'ourSum','дт наше':'ourL','дт карта сумм':'cardSum','дт карта':'cardL','дт нал сумм':'cashSum','дт нал':'cashL','суточные':'perDiemSum','суточные дни':'perDiemDays','стоянки':'parking','платка':'platka','платон':'platon','менты':'menty','запчасти':'parts','% водиле':'driverPay','водителю':'driverPay','затраты':null,'затраты на км':null,'итого чистая':null,'чистая':null};
-function importCSVText(text){
- text=text.replace(/^\ufeff/,'');
- var lines=text.split(/\r?\n/).filter(function(l){return l.trim()!=='';});
- if(!lines.length){notify('Файл пустой.');return;}
- var delim=lines[0].indexOf(';')>=0?';':',';
- var headers=parseCSVLine(lines[0],delim).map(function(h){return h.trim().toLowerCase().replace(/\u00a0/g,' ').replace(/\s+/g,' ');});
- var map=[];
- for(var i=0;i<headers.length;i++){map.push(HDR_MAP.hasOwnProperty(headers[i])?HDR_MAP[headers[i]]:undefined);}
- if(map.indexOf('driver')<0&&map.indexOf('route')<0){
-  notify('Заголовки не распознаны. Первая строка файла: «'+lines[0].slice(0,120)+'». Проверьте, что это CSV из Яндекс Таблиц с колонками «Водитель, Число, Рейс/маршрут…».');
-  return;
- }
- var added=0,skipped=0;
- for(var r=1;r<lines.length;r++){
-  var cells=parseCSVLine(lines[r],delim);
-  var t={};
-  var filled=false;
-  for(var c=0;c<cells.length&&c<map.length;c++){
-   var f=map[c];if(!f)continue;
-   var v=cells[c].trim();
-   if(v==='')continue;
-   filled=true;
-   if(f==='date')t.date=parseDate(v);
-   else if(f==='driver')t.driver=normName(v);
-   else if(f==='route')t.route=v;
-   else t[f]=num(v);
-  }
-  if(!filled)continue;
-  if(!hasVal(t.route)&&!num(t.rate)&&!num(t.km))continue;
-  if(!hasVal(t.date))t.date=null;
-  var nd=normName(t.driver);
-  if(nd&&S.drivers.indexOf(nd)<0)S.drivers.push(nd);
-  var k=tripKey(t),dup=false;
-  for(var q=0;q<S.trips.length;q++){if(tripKey(S.trips[q])===k){dup=true;break;}}
-  if(dup){skipped++;continue;}
-  S.trips.push(t);added++;
- }
- persist();fillDriverList();renderTrips();renderSummary();
- notify('Импортировано рейсов: '+added+'. Пропущено: '+skipped+' (пустые или уже есть).');
-}
-
-/* ---------- копия ---------- */
-function backup(){
- var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki_backup.json';a.click();
-}
-
-/* ---------- запуск ---------- */
-document.querySelectorAll('.nav-btn').forEach(function(b){b.onclick=function(){showTab(this.getAttribute('data-tab'));};});
-$('btnSave').onclick=saveTrip;
-$('btnClear').onclick=clearForm;
-$('btnAddDriver').onclick=function(){
- var v=normName($('dName').value);
- if(!v){notify('Введите имя водителя.');return;}
- if(S.drivers.indexOf(v)>=0){notify('Такой водитель уже есть.');return;}
- S.drivers.push(v);$('dName').value='';persist();renderDrivers();fillDriverList();
-};
-$('btnDedupe').onclick=function(){
- var before=S.trips.length;dedupeTrips();persist();renderTrips();
- notify(before===S.trips.length?'Дубликатов нет — всё чисто.':'Удалено дубликатов: '+(before-S.trips.length)+'.');
-};
-$('btnExport').onclick=exportCSV;
-$('btnImport').onclick=function(){$('csvFile').click();};
-$('csvFile').onchange=function(){
- var f=this.files[0];if(!f)return;
- var rd=new FileReader();
- rd.onload=function(){importCSVText(String(rd.result||''));};
- rd.readAsText(f,'utf-8');
- this.value='';
-};
-$('fYear').onchange=renderTrips;$('fMonth').onchange=renderTrips;$('fDriver').onchange=renderTrips;
-$('sYear').onchange=renderSummary;$('sMonth').onchange=renderSummary;
-$('btnSaveSet').onclick=readSettings;
-$('btnResetSet').onclick=function(){S.settings=Object.assign({},DEF_SET);persist();renderSettings();notify('Настройки возвращены к стандартным.');};
-$('btnBackup').onclick=backup;
-$('btnRestore').onclick=function(){$('restoreFile').click();};
-$('restoreFile').onchange=function(){
- var f=this.files[0];if(!f)return;
- var rd=new FileReader();
- rd.onload=function(){
-  try{
-   var d=JSON.parse(String(rd.result||''));
-   if(!Array.isArray(d.trips))throw new Error('bad');
-   S.trips=d.trips;S.drivers=Array.isArray(d.drivers)?d.drivers:[];S.settings=Object.assign({},DEF_SET,d.settings||{});
-   dedupeDrivers();dedupeTrips();persist();fillDriverList();renderTrips();renderSummary();
-   notify('Данные восстановлены из копии.');
-  }catch(e){notify('Не удалось прочитать файл копии.');}
- };
- rd.readAsText(f,'utf-8');
- this.value='';
-};
-['f_ourL','f_cardL','f_cashL'].forEach(function(id){
- $(id).addEventListener('input',function(){
-  var m={f_ourL:['ourSum','priceOur'],f_cardL:['cardSum',null],f_cashL:['cashSum','priceCash']}[id];
-  var price=(m[1]!==null)?S.settings[m[1]]:(cardPrice()||0);
-  autoFill(id.slice(2),m[0],price);
-  recalc();
- });
+document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'))})});
+['f_ourL','f_cardL','f_cashL','f_days','f_rate'].forEach(function(id){$(id).addEventListener('input',recalc)});
+['f_ourS','f_cardS','f_cashS','f_perDiem','f_pct'].forEach(function(id){$(id).addEventListener('input',function(){manual[id.slice(2)]=true;recalc()})});
+$('btnSave').addEventListener('click',saveTrip);
+$('btnCancelEdit').addEventListener('click',newTripForm);
+$('fltYear').addEventListener('change',renderTrips);
+$('fltMonth').addEventListener('change',renderTrips);
+$('fltDriver').addEventListener('change',renderTrips);
+$('sumYear').addEventListener('change',renderSummary);
+$('btnAddDriver').addEventListener('click',addDriver);
+$('btnDedup').addEventListener('click',dedup);
+$('btnExport').addEventListener('click',exportCsv);
+$('btnImport').addEventListener('click',function(){$('fileImport').click()});
+$('fileImport').addEventListener('change',function(e){if(e.target.files[0])importCsv(e.target.files[0]);e.target.value=''});
+$('btnBackup').addEventListener('click',backup);
+$('btnRestore').addEventListener('click',function(){$('fileRestore').click()});
+$('fileRestore').addEventListener('change',function(e){if(e.target.files[0])restore(e.target.files[0]);e.target.value=''});
+$('btnSaveSet').addEventListener('click',function(){
+ settings.priceOur=parseNum($('s_priceOur').value);settings.priceCash=parseNum($('s_priceCash').value);
+ settings.perDiem=parseNum($('s_perDiem').value);settings.pct=parseNum($('s_pct').value);settings.consumption=parseNum($('s_cons').value);
+ save(LS.settings,settings);toast('Настройки сохранены');
 });
-$('f_perDiemDays').addEventListener('input',function(){autoFill('perDiemDays','perDiemSum',S.settings.perDiem);recalc();});
-['f_ourSum','f_cardSum','f_cashSum'].forEach(function(id){$(id).addEventListener('input',function(){managed[id.slice(2)]=true;recalc();});});
-$('f_perDiemSum').addEventListener('input',function(){managed.perDiemSum=true;recalc();});
-$('f_driverPay').addEventListener('input',function(){managed.driverPay=true;recalc();});
-FIELDS.forEach(function(f){var el=$('f_'+f);if(el)el.addEventListener('input',recalc);});
+$('btnResetSet').addEventListener('click',function(){
+ settings={priceOur:42,priceCash:38,perDiem:700,pct:30,consumption:33};
+ save(LS.settings,settings);renderSettings();toast('Возвращены стандартные значения');
+});
 
-load();
-fillDriverList();
-clearForm();
-showTab('trip');
+/* ===== Синхронизация с Google Таблицей ===== */
+var SV={url:localStorage.getItem('pv_srv_url')||'',name:localStorage.getItem('pv_srv_boss')||'',pin:localStorage.getItem('pv_srv_bosspin')||'',last:localStorage.getItem('pv_srv_last')||''};
+var srvBusy=false,mTripId=null;
+function sApi(payload){
+ payload.name=SV.name;payload.pin=SV.pin;
+ return fetch(SV.url,{method:'POST',body:JSON.stringify(payload)}).then(function(r){return r.json()})
+  .then(function(d){if(d&&d.ok===false)throw new Error(d.error||'Ошибка сервера');return d});
+}
+function sConnected(){return !!(SV.url&&SV.pin)}
+function renderSync(){
+ $('svUrl').value=SV.url;$('svName').value=SV.name;$('svPin').value=SV.pin;
+ if(!SV.url){$('svInfo').textContent='Сервер не подключён — приложение работает автономно. Адрес и PIN вы получите после настройки Google Таблицы (инструкция у руководителя).';return}
+ var pend=0;trips.forEach(function(t){if(!t.srv||t.dirty)pend++});
+ $('svInfo').textContent='Подключено как '+SV.name+'. Последняя синхронизация: '+(SV.last||'ещё не было')+'. К отправке: '+pend+' рейс(ов).';
+}
+$('btnSvConnect').addEventListener('click',function(){
+ var u=$('svUrl').value.trim(),n=$('svName').value.trim(),p=$('svPin').value.trim();
+ if(!u||!n||!p){toast('Заполните адрес, имя и PIN');return}
+ SV.url=u;SV.name=n;SV.pin=p;
+ $('btnSvConnect').disabled=true;
+ sApi({action:'login'}).then(function(d){
+  if(d.role!=='boss'){toast('Этот PIN не руководителя: подключение только под boss-аккаунтом');$('btnSvConnect').disabled=false;return}
+  localStorage.setItem('pv_srv_url',u);localStorage.setItem('pv_srv_boss',n);localStorage.setItem('pv_srv_bosspin',p);
+  $('btnSvConnect').disabled=false;
+  renderSync();toast('Подключено. Теперь нажмите «Синхронизировать сейчас»');
+ }).catch(function(e){$('btnSvConnect').disabled=false;toast('Сервер не отвечает: '+e.message)});
+});
+function syncAll(){
+ if(!sConnected()){toast('Сначала подключите сервер во вкладке «Синхр.»');return}
+ if(srvBusy)return;srvBusy=true;$('btnSync').disabled=true;
+ var uploads=trips.filter(function(t){return !t.srv||t.dirty});
+ var ok=0,fail=0;
+ var seq=Promise.resolve();
+ uploads.forEach(function(t){
+  seq=seq.then(function(){
+   var p=t.srv?{action:'updateTrip',trip:t}:{action:'addTrip',trip:t};
+   return sApi(p).then(function(d){t.id=d.trip.id;t.srv=true;t.dirty=false;delete t.err;ok++})
+    .catch(function(e){t.err=e.message;fail++});
+  });
+ });
+ seq.then(function(){save(LS.trips,trips);return sApi({action:'listTrips'})})
+  .then(function(d){
+   var localKeep=trips.filter(function(t){return !t.srv});
+   var fromSrv=(d.trips||[]).map(function(st){st.srv=true;st.dirty=false;return st});
+   trips=localKeep.concat(fromSrv);
+   save(LS.trips,trips);
+   var dn=drivers.slice();fromSrv.forEach(function(t){if(t.driver&&dn.indexOf(t.driver)<0)dn.push(t.driver)});
+   if(dn.length!==drivers.length){drivers=dn;save(LS.drivers,drivers);fillDriverSelects()}
+   SV.last=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+   localStorage.setItem('pv_srv_last',SV.last);
+   renderAll();renderSync();
+   toast('Синхронизация завершена. Отправлено: '+ok+(fail?', не удалось: '+fail:'')+'. Получено из таблицы: '+fromSrv.length+'.');
+  })
+  .catch(function(e){toast('Синхронизация не удалась: '+e.message)})
+  .then(function(){srvBusy=false;$('btnSync').disabled=false});
+}
+$('btnSync').addEventListener('click',syncAll);
+
+function findTripLocal(id){for(var i=0;i<trips.length;i++){if(trips[i].id===id)return trips[i]}return null}
+function acceptTrip(id){
+ if(!sConnected()){toast('Сначала подключите сервер');return}
+ var t=findTripLocal(id);if(!t)return;
+ mTripId=id;
+ $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку и сумму водителю.';
+ $('svMRate').value=t.rate||'';$('svMPct').value=t.pct||'';
+ $('svMask').style.display='flex';
+}
+$('svMClose').addEventListener('click',function(){$('svMask').style.display='none'});
+$('svMYes').addEventListener('click',function(){
+ var t=findTripLocal(mTripId);if(!t)return;
+ var rate=parseNum($('svMRate').value),pct=parseNum($('svMPct').value);
+ if(!rate&&!pct){toast('Впишите ставку и сумму водителю');return}
+ $('svMYes').disabled=true;
+ sApi({action:'confirmTrip',id:mTripId,decision:'accepted',rate:rate,pct:pct}).then(function(d){
+  $('svMYes').disabled=false;$('svMask').style.display='none';
+  var st=d.trip;st.srv=true;st.dirty=false;
+  for(var i=0;i<trips.length;i++){if(trips[i].id===mTripId){trips[i]=st}}
+  save(LS.trips,trips);renderAll();
+  toast('Рейс принят: водителю '+money(pct));
+ }).catch(function(e){$('svMYes').disabled=false;toast('Ошибка: '+e.message)});
+});
+$('svMNo').addEventListener('click',function(){
+ var c=prompt('Причина отклонения — водитель увидит её на своём телефоне:','');
+ if(c===null)return;
+ $('svMask').style.display='none';
+ sApi({action:'confirmTrip',id:mTripId,decision:'rejected',comment:c||''}).then(function(d){
+  var st=d.trip;st.srv=true;st.dirty=false;
+  for(var i=0;i<trips.length;i++){if(trips[i].id===mTripId){trips[i]=st}}
+  save(LS.trips,trips);renderAll();
+  toast('Рейс отклонён и возвращён водителю');
+ }).catch(function(e){toast('Ошибка: '+e.message)});
+});
+
+renderAll();newTripForm();showTab('trip');
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
