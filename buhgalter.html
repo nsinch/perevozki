@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевозки — бухгалтер</title>
+<style>
+:root{--g:#1d6b3f;--g2:#288a52;--bg:#f4f2ec;--card:#fff;--line:#e3e0d5;--txt:#253028;--mut:#7a827c}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;font-weight:600}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.login{max-width:420px;margin:8vh auto 0;padding:0 16px}
+.login .logo{text-align:center;font-size:44px}
+.login h1{text-align:center;font-size:22px;margin:8px 0 20px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+select,input{width:100%;border:1px solid #c9c5b6;border-radius:10px;padding:11px 12px;font-size:16px;background:#fff;color:var(--txt)}
+select:focus,input:focus{outline:2px solid var(--g2)}
+.btn{display:inline-block;border:none;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;background:var(--g);color:#fff}
+.btn.wide{width:100%}
+.btn.sec{background:#e8e5da;color:var(--txt)}
+.err{background:#fdeceb;color:#a12b21;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.bar{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap}
+.bar label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.bar input{width:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:10px 10px;border-bottom:1px solid #eee;white-space:nowrap}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.03em;text-align:left}
+td.r,th.r{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--g)}
+.paid{color:var(--g);font-weight:600}
+.paidbtn{background:#fff;border:1.5px solid var(--g);color:var(--g);border-radius:9px;padding:5px 12px;font-size:13px;cursor:pointer}
+.paidbtn.on{background:#e2f2e6;border-color:#9ecfae;color:#1d6b3f}
+.me{font-size:13px;color:var(--mut);margin-bottom:12px}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.busy{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="scr-setup" class="login" style="display:none">
+  <div class="logo">&#128203;</div>
+  <h1>Подключение</h1>
+  <p style="font-size:14px;color:#7a827c;margin-bottom:16px">Вставьте адрес сервера, который выдал руководитель (заканчивается на <b>/exec</b>).</p>
+  <div class="fld"><label>Адрес сервера</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <button class="btn wide" id="btnSetup">Проверить и сохранить</button>
+</div>
+
+<div id="scr-login" class="login" style="display:none">
+  <div class="logo">&#128203;</div>
+  <h1>Сводка по ЗП</h1>
+  <div id="loginErr" class="err" style="display:none"></div>
+  <div class="fld"><label>Имя</label><select id="lgName"></select></div>
+  <div class="fld"><label>PIN-код</label><input type="password" id="lgPin" inputmode="numeric" autocomplete="off"></div>
+  <button class="btn wide" id="btnLogin">Войти</button>
+  <p class="hint" style="text-align:center;margin-top:16px"><a href="#" id="lnkReconf" style="color:#7a827c">Сменить адрес сервера</a></p>
+</div>
+
+<div id="scr-app" class="wrap" style="display:none">
+  <div class="me">Вы вошли как <b id="meName"></b> <span id="meRole"></span>. <a href="#" id="lnkLogout" style="color:#1d6b3f">Выйти</a></div>
+  <div id="appErr" class="err" style="display:none"></div>
+  <div class="bar">
+    <div><label>Месяц</label><input type="month" id="fMonth"></div>
+    <button class="btn" id="btnLoad">Показать</button>
+    <button class="btn sec" id="btnCsv">Экспорт CSV</button>
+  </div>
+  <div id="tblWrap"></div>
+  <p class="hint">Таблица «начислено» считается по принятым руководителем рейсам: сумма «Водителю» за месяц. Кнопка в последней колонке — отметка «выплачено», чтобы не начислить дважды. Изменять рейсы бухгалтер не может.</p>
+</div>
+
+<script>
+var LS_URL='pv_srv_url_buh', LS_NAME='pv_srv_name_buh', LS_PIN='pv_srv_pin_buh';
+var srv='', me='', pin='', role='', curSum=[], curMonth='';
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){var r=Math.round((+n||0)*100)/100;return r.toLocaleString('ru-RU',{maximumFractionDigits:2})}
+
+function api(payload){
+  return fetch(srv,{method:'POST',body:JSON.stringify(payload)})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d && d.ok===false) throw new Error(d.error||'Ошибка сервера');
+      return d;
+    });
+}
+function busy(on){document.body.classList.toggle('busy',!!on)}
+function screen(name){
+  $('scr-setup').style.display=name==='setup'?'block':'none';
+  $('scr-login').style.display=name==='login'?'block':'none';
+  $('scr-app').style.display=name==='app'?'block':'none';
+}
+function showErr(m){var e=$('appErr');e.textContent=m;e.style.display=m?'block':'none'}
+
+$('btnSetup').addEventListener('click',function(){
+  var u=$('cfgUrl').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com/.test(u)){alert('Адрес должен начинаться с https://script.google.com и заканчиваться на /exec');return}
+  srv=u;busy(true);
+  api({action:'ping'}).then(function(){localStorage.setItem(LS_URL,u);initLogin()})
+    .catch(function(e){busy(false);alert('Сервер не отвечает: '+e.message)});
+});
+$('lnkReconf').addEventListener('click',function(e){e.preventDefault();screen('setup')});
+
+function initSetup(){var u=localStorage.getItem(LS_URL);if(u)$('cfgUrl').value=u;screen('setup')}
+function initLogin(){
+  busy(true);
+  api({action:'names'}).then(function(d){
+    var opts='';(d.names||[]).forEach(function(n){opts+='<option>'+esc(n)+'</option>'});
+    $('lgName').innerHTML=opts;
+    var nm=localStorage.getItem(LS_NAME);if(nm)$('lgName').value=nm;
+    busy(false);screen('login');
+  }).catch(function(e){busy(false);screen('setup')});
+}
+$('btnLogin').addEventListener('click',function(){
+  var n=$('lgName').value,p=$('lgPin').value.trim();
+  busy(true);
+  api({action:'login',name:n,pin:p}).then(function(d){
+    if(d.role!=='accountant'&&d.role!=='boss'){alert('Эта страница для бухгалтера.');return}
+    me=n;pin=p;role=d.role;
+    localStorage.setItem(LS_NAME,n);localStorage.setItem(LS_PIN,p);
+    $('meName').textContent=me;
+    $('meRole').textContent=role==='boss'?'(руководитель)':'(бухгалтер)';
+    enterApp();
+  }).catch(function(e){busy(false);var el=$('loginErr');el.textContent=e.message;el.style.display='block'});
+});
+$('lnkLogout').addEventListener('click',function(e){e.preventDefault();curSum=[];screen('login')});
+
+function enterApp(){
+  screen('app');
+  var t=new Date();
+  $('fMonth').value=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2);
+  load();
+}
+function load(){
+  var m=$('fMonth').value||curMonthDefault();
+  busy(true);
+  api({action:'summary',name:me,pin:pin,month:m}).then(function(d){
+    curSum=d.summary||[];curMonth=d.month;
+    render();busy(false);
+  }).catch(function(e){busy(false);showErr('Не удалось загрузить: '+e.message)});
+}
+function curMonthDefault(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)}
+$('btnLoad').addEventListener('click',load);
+
+function render(){
+  showErr('');
+  var rows='',tot={trips:0,km:0,pay:0,perDiem:0};
+  curSum.forEach(function(s){
+    tot.trips+=s.trips;tot.km+=s.km;tot.pay+=s.pay;tot.perDiem+=s.perDiem;
+    rows+='<tr><td class="l">'+esc(s.driver)+'</td><td class="r">'+s.trips+'</td><td class="r">'+fmt(s.km)+'</td><td class="r">'+fmt(s.pay)+' ₽</td><td class="r">'+fmt(s.perDiem)+' ₽</td>'
+      +'<td><button class="paidbtn'+(s.paid?' on':'')+'" data-d="'+esc(s.driver)+'">'+(s.paid?'Выплачено ✓':'Отметить выплату')+'</button></td></tr>';
+  });
+  if(!rows){rows='<tr><td colspan="6" style="text-align:center;color:#7a827c;padding:20px">Принятых рейсов за этот месяц нет</td></tr>'}
+  var totRow=rows.includes('colspan="6"')?'':'<tr class="total"><td>Итого</td><td class="r">'+tot.trips+'</td><td class="r">'+fmt(tot.km)+'</td><td class="r">'+fmt(tot.pay)+' ₽</td><td class="r">'+fmt(tot.perDiem)+' ₽</td><td></td></tr>';
+  $('tblWrap').innerHTML='<table><thead><tr><th>Водитель</th><th class="r">Рейсов</th><th class="r">Км</th><th class="r">Начислено</th><th class="r">Суточные</th><th>Выплата</th></tr></thead><tbody>'+rows+totRow+'</tbody></table>';
+}
+$('tblWrap').addEventListener('click',function(e){
+  var b=e.target.closest('.paidbtn');if(!b)return;
+  var drv=b.getAttribute('data-d');
+  var cur=curSum.filter(function(s){return s.driver===drv})[0];
+  busy(true);
+  api({action:'markPaid',name:me,pin:pin,month:curMonth,driver:drv,paid:!cur.paid})
+    .then(function(){busy(false);load()})
+    .catch(function(er){busy(false);showErr(er.message)});
+});
+
+$('btnCsv').addEventListener('click',function(){
+  var lines=['Месяц;'+curMonth,'Водитель;Рейсов;Км;Начислено;Суточные;Выплачено'];
+  var tot={trips:0,km:0,pay:0,perDiem:0};
+  curSum.forEach(function(s){
+    tot.trips+=s.trips;tot.km+=s.km;tot.pay+=s.pay;tot.perDiem+=s.perDiem;
+    lines.push([s.driver,s.trips,s.km,String(s.pay).replace('.',','),String(s.perDiem).replace('.',','),s.paid?'да':'нет'].join(';'));
+  });
+  lines.push(['Итого',tot.trips,tot.km,String(tot.pay).replace('.',','),String(tot.perDiem).replace('.',','),''].join(';'));
+  var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='nachisleniya_'+curMonth+'.csv';a.click();
+});
+
+(function(){
+  var u=localStorage.getItem(LS_URL),n=localStorage.getItem(LS_NAME),p=localStorage.getItem(LS_PIN);
+  if(u&&n&&p){
+    srv=u;me=n;pin=p;busy(true);
+    api({action:'login',name:me,pin:pin}).then(function(d){busy(false);role=d.role;
+      $('meName').textContent=me;$('meRole').textContent=role==='boss'?'(руководитель)':'(бухгалтер)';
+      enterApp();
+    }).catch(function(){busy(false);initLogin()});
+  } else if(u){initLogin()}
+  else {initSetup()}
+})();
+</script>
+</body>
+</html>
