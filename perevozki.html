@@ -46,7 +46,6 @@ th,td{padding:7px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-spa
 th{color:#555;font-size:12px}
 td.l,th.l{text-align:left}
 tr.itog td{font-weight:bold;border-top:2px solid #2f6b3c}
-
 .badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
 .badge.new{background:#fdebd2;color:#8a5a00}
 .badge.accepted{background:#e2f2e6;color:#1d6b3f}
@@ -78,7 +77,6 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 </nav>
 </header>
 <main>
-
 <section id="tab-trip">
 <div class="card">
 <h2 id="formTitle">Новый рейс</h2>
@@ -132,7 +130,6 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <p class="note">Считается само: литры × цена из настроек, дни × суточные, процент водителю = (ставка − затраты) × % из настроек. Работает и при правке рейса, если в поле пусто или цифра совпадает с расчётом; свои цифры не затираются. Рядом с нормой расхода показывается, сколько литров положено по норме и какой фактический расход получился по литрам и километражу.</p>
 </div>
 </section>
-
 <section id="tab-trips" style="display:none">
 <div class="card">
 <h2>Рейсы</h2>
@@ -163,6 +160,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <div id="sumMonths"></div>
 </div>
 </section>
+
 <section id="tab-drivers" style="display:none">
 <div class="card">
 <h2>Водители</h2>
@@ -181,24 +179,21 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <section id="tab-settings" style="display:none">
 <div class="card">
 <h2>Базовые показатели</h2>
-<p class="note">Эти значения подставляются в форму рейса сами: литры × цена топлива, дни × суточные, процент от разницы «ставка − расходы». В каждом рейсе цифру можно перебить вручную — тогда автоподстановка для неё отключится до следующего рейса. Сохранение настроек отправляет цену нашего ДТ и суточные на сервер — водители будут считать суммы по ним.</p>
+<p class="note">Здесь только то, что реально нужно для расчётов. Цена нашего ДТ и суточные сохраняются на сервере — водители считают суммы по ним. Процент водителю участвует в автоподстановке «Водителю, ₽». Цену ДТ нал не задаём: сумму нала вписывают по факту покупки. Цену по карте приложение считает по рейсам и показывает подсказкой в форме рейса. Норма расхода задаётся в каждом рейсе.</p>
 <div class="grid">
 <div><label>Цена нашего ДТ, ₽/л</label><input type="number" id="s_priceOur" step="0.01"></div>
-<div><label>Цена ДТ нал, ₽/л</label><input type="number" id="s_priceCash" step="0.01"></div>
 <div><label>Суточные, ₽/день</label><input type="number" id="s_perDiem" step="0.01"></div>
 <div><label>% водителю от (ставка − расходы), %</label><input type="number" id="s_pct" step="0.01"></div>
-<div><label>Средний расход ДТ, л/100 км</label><input type="number" id="s_cons" step="0.01"></div>
-<div><label>Цена ДТ по карте (считается по рейсам)</label><input type="text" id="s_priceCard" readonly style="background:#f0f5ef"></div>
+<div></div>
 </div>
 <div class="btnrow"><button class="p" id="btnSaveSet">Сохранить настройки</button><button class="s" id="btnResetSet">Вернуть стандартные</button></div>
-<p class="note">Цена по карте не задаётся вручную: приложение делит «сумму по карте ÷ литры» по всем заполненным рейсам. Заполнили рейс — цена пересчиталась и подставится подсказкой в следующий рейс.</p>
+<p class="note">Свою цену ДТ нал, сумму по карте и норму расхода вы задаёте прямо в рейсе — для каждого рейса они свои.</p>
 </div>
 <div class="card">
 <h2>Как это работает</h2>
-<p class="note">Ввели литры — сумма топлива посчитается по цене из настроек. Ввели дни — суточные посчитаются по ставке за день. Ввели ставку — процент водителю подставится как подсказка от разницы «ставка − расходы». Если фактическая сумма отличается (например, топливо по другой цене) — просто впишите её в поле с суммой, она сохранится как есть.</p>
+<p class="note">Ввели литры нашего ДТ — сумма посчитается по цене из настроек (эта же цена у водителей). Ввели дни — суточные посчитаются по ставке. Ввели ставку — «Водителю, ₽» подставится как (ставка − затраты) × %. Сумму ДТ нал впишите как есть — по факту покупки. По карте подскажет средняя цена из ваших рейсов. Норму расхода укажите в самом рейсе — увидите и расчётные литры, и фактический расход на 100 км. Любую цифру можно перебить вручную — она сохранится как есть.</p>
 </div>
 </section>
-
 
 <section id="tab-sync" style="display:none">
 <div class="card">
@@ -268,6 +263,7 @@ function compute(t){
  var net=(t.rate||0)-total-pct;
  return {cash:cashTotal,total:total,perKm:perKm,net:net,exp:exp};
 }
+
 function fillDriverSelects(){
  var opts='<option value="">— выберите —</option>';
  for(var i=0;i<drivers.length;i++){opts+='<option>'+esc(drivers[i])+'</option>'}
@@ -286,13 +282,11 @@ function newTripForm(){
  $('f_cons').value=settings.consumption||'';
  recalc();
 }
-
 function recalc(){
  var g=function(id){return parseNum($(id).value)};
  var rate=g('f_rate'),km=g('f_km'),ourL=g('f_ourL'),cardL=g('f_cardL'),cashL=g('f_cashL'),days=g('f_days');
  if(!manual.ourS&&ourL>0)$('f_ourS').value=Math.round(ourL*(settings.priceOur||0)*100)/100||'';
  if(!manual.cardS&&cardL>0){var cp=cardPrice();if(cp)$('f_cardS').value=Math.round(cardL*cp*100)/100}
- if(!manual.cashS&&cashL>0)$('f_cashS').value=Math.round(cashL*(settings.priceCash||0)*100)/100||'';
  if(!manual.perDiem&&days>0)$('f_perDiem').value=Math.round(days*(settings.perDiem||0)*100)/100||'';
  if(!manual.pct&&rate>0){
   var t2=readTrip();
@@ -313,7 +307,8 @@ function recalc(){
  $('out_total').textContent=money(c.total);
  $('out_km').textContent=c.perKm!=null?fmt(c.perKm)+' ₽/км':'—';
  $('out_net').textContent=money(c.net);
-}function readTrip(){
+}
+function readTrip(){
  var g=function(id){return parseNum($(id).value)};
  return {id:editId||null,date:$('f_date').value||'',driver:$('f_driver').value||'',route:$('f_route').value.trim(),rate:g('f_rate'),km:g('f_km'),cons:g('f_cons'),ourL:g('f_ourL'),ourS:g('f_ourS'),cardL:g('f_cardL'),cardS:g('f_cardS'),cashL:g('f_cashL'),cashS:g('f_cashS'),perDiem:g('f_perDiem'),days:g('f_days'),parking:g('f_parking'),platka:g('f_platka'),platon:g('f_platon'),cops:g('f_cops'),parts:g('f_parts'),pct:g('f_pct')};
 }
@@ -363,6 +358,7 @@ function delTrip(id){if(!confirm('Удалить рейс?'))return;
  if(t&&t.srv&&sConnected()){sApi({action:'removeTrip',id:id}).then(function(){removeLocal(id)}).catch(function(e){toast('Не удалось удалить в таблице: '+e.message+' — рейс удалён только локально');removeLocal(id)});return}
  removeLocal(id)}
 function removeLocal(id){trips=trips.filter(function(t){return t.id!==id});save(LS.trips,trips);renderAll()}
+
 function renderYears(){
  var ys={};trips.forEach(function(t){if(t.date)ys[t.date.slice(0,4)]=1});
  var opts='<option value="">Все годы</option>';Object.keys(ys).sort().forEach(function(y){opts+='<option value="'+y+'">'+y+' год</option>'});
@@ -430,10 +426,9 @@ function addDriver(){var v=$('newDriver').value.trim();if(!v)return;if(drivers.i
 function delDriver(d){if(!confirm('Удалить водителя «'+d+'»? Рейсы останутся.'))return;drivers=drivers.filter(function(x){return x!==d});save(LS.drivers,drivers);fillDriverSelects();renderDrivers()}
 
 function renderSettings(){
- $('s_priceOur').value=settings.priceOur;$('s_priceCash').value=settings.priceCash;
- $('s_perDiem').value=settings.perDiem;$('s_pct').value=settings.pct;$('s_cons').value=settings.consumption;
- var cp=cardPrice();$('s_priceCard').value=cp?fmt(cp)+' ₽/л':'пока нет данных по рейсам';
+ $('s_priceOur').value=settings.priceOur;$('s_perDiem').value=settings.perDiem;$('s_pct').value=settings.pct;
 }
+
 function dedup(){
  var seen={},keep=[];
  trips.forEach(function(t){var k=tripKey(t);if(seen[k])return;seen[k]=1;keep.push(t)});
@@ -442,7 +437,6 @@ function dedup(){
  if(!confirm('Найдено дубликатов: '+removed+'. Удалить их?'))return;
  trips=keep;save(LS.trips,trips);renderAll();toast('Удалено дубликатов: '+removed);
 }
-
 function csvCell(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function numCsv(v){if(!v)return '';var r=Math.round(v*100)/100;return (''+r).replace('.',',')}
 
@@ -460,9 +454,9 @@ function exportCsv(){
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki.csv';a.click();
  toast('Файл perevozki.csv скачан');
 }
+
 var ALIAS={driver:['водитель'],date:['число','дата'],route:['рейс/маршрут','маршрут','рейс'],rate:['ставка','сумма','доход'],km:['километраж','км'],cons:['расход дт'],ourS:['дт наше сумм','дт наше, сумм','топливо сумм','топливо'],ourL:['дт наше','дт наше л'],cardS:['дт карта сумм','дт карта, сумм'],cardL:['дт карта','дт карта л'],cashS:['дт нал сумм','дт нал, сумм'],cashL:['дт нал','дт нал л'],perDiem:['суточные'],days:['суточные дни'],parking:['стоянки'],platka:['платка'],platon:['платон'],cops:['менты'],parts:['запчасти'],pct:['% водиле','водителю','% водителю']};
 function normHeader(s){return String(s||'').replace(/^\uFEFF/,'').replace(/ё/g,'е').toLowerCase().replace(/\s+/g,' ').trim()}
-
 function parseCSVText(text){
  text=text.replace(/^\uFEFF/,'');
  var nl=text.indexOf('\n');var first=nl<0?text:text.slice(0,nl);
@@ -487,6 +481,7 @@ function parseDate(s){
  if(m){var d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>=1&&mo<=12&&d>=1&&d<=31)return y+'-'+pad(mo)+'-'+pad(d)}
  return '';
 }
+
 function importCsv(file){
  var r=new FileReader();
  r.onload=function(){
@@ -524,7 +519,6 @@ function importCsv(file){
  };
  r.readAsText(file,'utf-8');
 }
-
 function backup(){
  var blob=new Blob([JSON.stringify({trips:trips,drivers:drivers,settings:settings},null,1)],{type:'application/json'});
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perevozki_backup.json';a.click();
@@ -540,6 +534,7 @@ function restore(file){
  };
  r.readAsText(file,'utf-8');
 }
+
 function showTab(name){
  ['trip','trips','summary','drivers','settings','sync'].forEach(function(t){
   $('tab-'+t).style.display=(t===name)?'':'none';
@@ -572,8 +567,9 @@ $('btnBackup').addEventListener('click',backup);
 $('btnRestore').addEventListener('click',function(){$('fileRestore').click()});
 $('fileRestore').addEventListener('change',function(e){if(e.target.files[0])restore(e.target.files[0]);e.target.value=''});
 $('btnSaveSet').addEventListener('click',function(){
- settings.priceOur=parseNum($('s_priceOur').value);settings.priceCash=parseNum($('s_priceCash').value);
- settings.perDiem=parseNum($('s_perDiem').value);settings.pct=parseNum($('s_pct').value);settings.consumption=parseNum($('s_cons').value);
+ settings.priceOur=parseNum($('s_priceOur').value);
+ settings.perDiem=parseNum($('s_perDiem').value);
+ settings.pct=parseNum($('s_pct').value);
  save(LS.settings,settings);
  if(sConnected()){sApi({action:'setSettings',s:{priceOur:settings.priceOur,perDiem:settings.perDiem}}).then(function(){toast('Настройки сохранены и уйдут водителям')}).catch(function(){toast('Настройки сохранены (сервер не ответил)')});}
  else toast('Настройки сохранены');
@@ -582,6 +578,7 @@ $('btnResetSet').addEventListener('click',function(){
  settings={priceOur:42,priceCash:38,perDiem:700,pct:30,consumption:33};
  save(LS.settings,settings);renderSettings();toast('Возвращены стандартные значения');
 });
+
 
 /* ===== Синхронизация с Google Таблицей ===== */
 var SV={url:localStorage.getItem('pv_srv_url')||'',name:localStorage.getItem('pv_srv_boss')||'',pin:localStorage.getItem('pv_srv_bosspin')||'',last:localStorage.getItem('pv_srv_last')||''};
