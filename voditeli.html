@@ -84,7 +84,7 @@ select:focus,input:focus{outline:2px solid var(--g2)}
   <div id="appErr" class="err" style="display:none"></div>
   <div class="stats">
     <div class="stat"><b id="stTrips">0</b><span>рейсов за месяц</span></div>
-    <div class="stat"><b id="stPay">0 ₽</b><span>к выплате</span></div>
+    <div class="stat"><b id="stPay">0 ₽</b><span>ЗП за месяц</span></div>
     <div class="stat"><b id="stNew">0</b><span>на проверке</span></div>
   </div>
   <div class="sec-h">Мои рейсы</div>
@@ -112,7 +112,8 @@ select:focus,input:focus{outline:2px solid var(--g2)}
         <div class="fgrp"><label>ДТ карта, сумма ₽ — считается сама</label><input type="text" id="t_cardS" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>ДТ нал, литры</label><input type="number" id="t_cashL" inputmode="decimal"></div>
         <div class="fgrp"><label>ДТ нал, сумма ₽ — впишите как купили</label><input type="number" id="t_cashS" inputmode="decimal"></div>
-      </div>      <p class="hint">Суммы нашего ДТ и по карте считает приложение по ценам руководителя — литры умножает на его цену. Сумму ДТ нал вписывайте как есть: вы сами знаете, за сколько покупали топливо.</p>
+      </div>
+      <p class="hint">Суммы нашего ДТ и по карте считает приложение по ценам руководителя — литры умножает на его цену. Сумму ДТ нал вписывайте как есть: вы сами знаете, за сколько покупали топливо.</p>
     </div>
     <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Прочие расходы</legend>
       <div class="grid2">
@@ -125,7 +126,7 @@ select:focus,input:focus{outline:2px solid var(--g2)}
       </div>
       <p class="hint">Суточные считает приложение: дней × ставка из настроек руководителя. Платон и ставку вносит руководитель при приёме рейса.</p>
     </div>
-    <p class="hint" style="margin:6px 0 10px">Ставку и процент водителю ставит руководитель при подтверждении рейса.</p>
+    <p class="hint" style="margin:6px 0 10px">Ставку и процент водителю ставит руководитель при подтверждении рейса — после приёма вы увидите ЗП по рейсу в списке.</p>
     <div class="btns">
       <button class="btn sec" id="btnClose">Отмена</button>
       <button class="btn" id="btnSave">Отправить руководителю</button>
@@ -165,7 +166,8 @@ function initSetup(){
   var u=localStorage.getItem(LS_URL);
   if(u){$('cfgUrl').value=u;}
   screen('setup');
-}$('btnSetup').addEventListener('click',function(){
+}
+$('btnSetup').addEventListener('click',function(){
   var u=$('cfgUrl').value.trim();
   if(!/^https:\/\/script\.google(usercontent)?\.com/.test(u)){alert('Адрес должен начинаться с https://script.google.com и заканчиваться на /exec');return}
   srv=u;
@@ -210,7 +212,6 @@ function enterApp(){
     SET=d.settings||SET;
   }).catch(function(){});
 }
-
 function load(){
   busy(true);
   api({action:'listTrips',name:me,pin:pin}).then(function(d){
@@ -219,6 +220,7 @@ function load(){
     busy(false);
   }).catch(function(e){busy(false);showErr('Не удалось загрузить: '+e.message)});
 }
+
 function monthKey(d){return (d||'').slice(0,7)}
 function curMonth(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)}
 
@@ -237,16 +239,16 @@ function render(){
     if(t.cashL)det.push('ДТ нал '+t.cashL+' л');
     if(t.perDiem)det.push('суточные '+fmt(t.perDiem)+' &#8381;');
     var rej=(t.status==='rejected'&&t.comment)?'<div class="rejnote">Руководитель: '+esc(t.comment)+'</div>':'';
+    var payline=t.status==='accepted'?'<div class="pay">ЗП по рейсу: '+fmt(t.pct)+' &#8381;</div>':(t.status==='new'?'<div class="info" style="margin-top:4px">ЗП появится после приёма руководителем</div>':'');
     return '<div class="trip" data-id="'+esc(t.id)+'"><div class="top"><div><div class="dt">'+fmtDate(t.date)+'</div><div class="route">'+esc(t.route)+'</div><div class="info">'+det.join(' · ')+'</div></div>'+badge+'</div>'
-      +(t.status==='accepted'?'<div class="pay">К выплате: '+fmt(t.pct)+' &#8381;</div>':'')+rej+'</div>';
+      +payline+rej+'</div>';
   });
   $('tripList').innerHTML=rows.join('');
   $('emptyHint').style.display=myTrips.length?'none':'block';
   $('stTrips').textContent=cnt;
-  $('stPay').textContent=fmt(pay)+' \u20BD';
+  $('stPay').textContent=fmt(pay)+' ₽';
   $('stNew').textContent=newc;
 }
-
 $('tripList').addEventListener('click',function(e){
   var el=e.target.closest('.trip');if(!el)return;
   var id=el.getAttribute('data-id');
@@ -268,6 +270,7 @@ function openForm(t){
 }
 $('btnClose').addEventListener('click',function(){$('mask').classList.remove('open')});
 $('btnAdd').addEventListener('click',function(){openForm(null)});
+
 function recalc(){
   var n=function(id){var v=String($(id).value).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
   var ourL=n('t_ourL'),cardL=n('t_cardL'),days=n('t_days');
@@ -276,7 +279,6 @@ function recalc(){
   if(days>0)$('t_perDiem').value=Math.round(days*SET.perDiem*100)/100;
 }
 ['t_ourL','t_cardL','t_days'].forEach(function(id){$(id).addEventListener('input',recalc)});
-
 $('btnSave').addEventListener('click',function(){
   var g=function(id){return $(id).value};
   var n=function(id){var v=String(g(id)).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
