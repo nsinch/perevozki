@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевозки — водитель</title>
+<style>
+:root{--g:#1d6b3f;--g2:#288a52;--bg:#f4f2ec;--card:#fff;--line:#e3e0d5;--txt:#253028;--mut:#7a827c;--or:#b3541e;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:90px}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;font-weight:600}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+.login{max-width:420px;margin:8vh auto 0;padding:0 16px}
+.login .logo{text-align:center;font-size:44px}
+.login h1{text-align:center;font-size:22px;margin:8px 0 20px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+select,input{width:100%;border:1px solid #c9c5b6;border-radius:10px;padding:11px 12px;font-size:16px;background:#fff;color:var(--txt)}
+select:focus,input:focus{outline:2px solid var(--g2)}
+.btn{display:inline-block;border:none;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;background:var(--g);color:#fff}
+.btn.wide{width:100%}
+.btn.sec{background:#e8e5da;color:var(--txt)}
+.err{background:#fdeceb;color:#a12b21;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.info-ok{background:#e2f2e6;color:#1d6b3f;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.stats{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--g)}
+.stat span{font-size:12px;color:var(--mut)}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.trip .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.trip .dt{font-size:14px;color:var(--mut)}
+.trip .route{font-weight:600;font-size:16px;margin:3px 0}
+.trip .info{font-size:13px;color:var(--mut)}
+.trip .pay{font-weight:700;color:var(--g);margin-top:4px;font-size:15px}
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.badge.new{background:#fdebd2;color:#8a5a00}
+.badge.accepted{background:#e2f2e6;color:#1d6b3f}
+.badge.rejected{background:#fdeceb;color:#a12b21}
+.rejnote{margin-top:6px;font-size:13px;color:#a12b21;background:#fdeceb;border-radius:8px;padding:6px 9px}
+.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:600px;background:var(--g);color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.mask.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:18px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrp{margin-bottom:4px}
+.fgrp label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.fgrp input{padding:9px 10px;font-size:15px}
+.sheet .btns{display:flex;gap:10px;margin-top:14px}
+.sheet .btns .btn{flex:1}
+.fs{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.fs legend{font-size:13px;color:var(--mut);padding:0 6px}
+.me{font-size:13px;color:var(--mut);margin-bottom:12px}
+.me b{color:var(--txt)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.busy{opacity:.5;pointer-events:none}
+.sec-h{font-size:15px;font-weight:600;margin:16px 0 8px;color:var(--mut)}
+.monthpick{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="scr-setup" class="login" style="display:none">
+  <div class="logo">&#128666;</div>
+  <h1>Подключение</h1>
+  <p style="font-size:14px;color:#7a827c;margin-bottom:16px">Вставьте адрес сервера, который выдал руководитель (адрес веб-приложения Google Таблицы, заканчивается на <b>/exec</b>).</p>
+  <div class="fld"><label>Адрес сервера</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <button class="btn wide" id="btnSetup">Проверить и сохранить</button>
+</div>
+
+<div id="scr-login" class="login" style="display:none">
+  <div class="logo">&#128666;</div>
+  <h1>Перевозки</h1>
+  <div id="loginErr" class="err" style="display:none"></div>
+  <div class="fld"><label>Ваше имя</label><select id="lgName"></select></div>
+  <div class="fld"><label>PIN-код</label><input type="password" id="lgPin" inputmode="numeric" autocomplete="off"></div>
+  <button class="btn wide" id="btnLogin">Войти</button>
+  <p class="hint" style="text-align:center;margin-top:16px"><a href="#" id="lnkReconf" style="color:#7a827c">Сменить адрес сервера</a></p>
+</div>
+
+<div id="scr-app" class="wrap" style="display:none">
+  <div class="me">Вы вошли как <b id="meName"></b>. <a href="#" id="lnkLogout" style="color:#1d6b3f">Выйти</a></div>
+  <div id="appErr" class="err" style="display:none"></div>
+  <div class="stats">
+    <div class="stat"><b id="stTrips">0</b><span>рейсов за месяц</span></div>
+    <div class="stat"><b id="stPay">0 ₽</b><span>к выплате</span></div>
+    <div class="stat"><b id="stNew">0</b><span>на проверке</span></div>
+  </div>
+  <div class="sec-h">Мои рейсы</div>
+  <div id="tripList"></div>
+  <p class="hint" id="emptyHint" style="display:none">Рейсов пока нет. Нажмите кнопку внизу, чтобы добавить первый.</p>
+</div>
+
+<button class="fab" id="btnAdd" style="display:none">+ Новый рейс</button>
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h2 id="shTitle">Новый рейс</h2>
+    <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Основное</legend>
+      <div class="grid2">
+        <div class="fgrp"><label>Дата</label><input type="date" id="t_date"></div>
+        <div class="fgrp"><label>Километраж</label><input type="number" id="t_km" inputmode="decimal"></div>
+      </div>
+      <div class="fgrp"><label>Рейс / маршрут</label><input type="text" id="t_route" placeholder="например: Морозовск-Уфа-Краснодар"></div>
+    </div>
+    <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Топливо</legend>
+      <div class="grid2">
+        <div class="fgrp"><label>ДТ наше, литры</label><input type="number" id="t_ourL" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ наше, сумма ₽</label><input type="number" id="t_ourS" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ карта, литры</label><input type="number" id="t_cardL" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ карта, сумма ₽</label><input type="number" id="t_cardS" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ нал, литры</label><input type="number" id="t_cashL" inputmode="decimal"></div>
+        <div class="fgrp"><label>ДТ нал, сумма ₽</label><input type="number" id="t_cashS" inputmode="decimal"></div>
+      </div>
+    </div>
+    <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Прочие расходы</legend>
+      <div class="grid2">
+        <div class="fgrp"><label>Суточные, ₽</label><input type="number" id="t_perDiem" inputmode="decimal"></div>
+        <div class="fgrp"><label>Суточные, дней</label><input type="number" id="t_days" inputmode="decimal"></div>
+        <div class="fgrp"><label>Стоянки, ₽</label><input type="number" id="t_parking" inputmode="decimal"></div>
+        <div class="fgrp"><label>Платка, ₽</label><input type="number" id="t_platka" inputmode="decimal"></div>
+        <div class="fgrp"><label>Платон, ₽</label><input type="number" id="t_platon" inputmode="decimal"></div>
+        <div class="fgrp"><label>Менты, ₽</label><input type="number" id="t_cops" inputmode="decimal"></div>
+        <div class="fgrp"><label>Запчасти, ₽</label><input type="number" id="t_parts" inputmode="decimal"></div>
+      </div>
+    </div>
+    <p class="hint" style="margin:6px 0 10px">Ставку и процент водителю ставит руководитель при подтверждении рейса.</p>
+    <div class="btns">
+      <button class="btn sec" id="btnClose">Отмена</button>
+      <button class="btn" id="btnSave">Отправить руководителю</button>
+    </div>
+  </div>
+</div>
+
+<script>var LS_URL='pv_srv_url', LS_NAME='pv_srv_name', LS_PIN='pv_srv_pin';
+var srv='', me='', pin='', myTrips=[], editId=null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){var r=Math.round((+n||0)*100)/100;return r.toLocaleString('ru-RU',{maximumFractionDigits:2})}
+function fmtDate(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+
+function api(payload){
+  return fetch(srv,{method:'POST',body:JSON.stringify(payload)})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d && d.ok===false) throw new Error(d.error||'Ошибка сервера');
+      return d;
+    });
+}
+function showErr(msg){var e=$('appErr');e.textContent=msg;e.style.display=msg?'block':'none'}
+function busy(on){document.body.classList.toggle('busy',!!on)}
+
+function screen(name){
+  $('scr-setup').style.display = name==='setup'?'block':'none';
+  $('scr-login').style.display = name==='login'?'block':'none';
+  $('scr-app').style.display   = name==='app'?'block':'none';
+  $('btnAdd').style.display    = name==='app'?'block':'none';
+}
+
+function initSetup(){
+  var u=localStorage.getItem(LS_URL);
+  if(u){$('cfgUrl').value=u;}
+  screen('setup');
+}$('btnSetup').addEventListener('click',function(){
+  var u=$('cfgUrl').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com/.test(u)){alert('Адрес должен начинаться с https://script.google.com и заканчиваться на /exec');return}
+  srv=u;
+  busy(true);
+  api({action:'ping'}).then(function(){
+    localStorage.setItem(LS_URL,u);
+    initLogin();
+  }).catch(function(e){busy(false);alert('Сервер не отвечает: '+e.message+'\nПроверьте адрес и что развёртывание активно.')});
+});
+$('lnkReconf').addEventListener('click',function(e){e.preventDefault();screen('setup')});
+
+function initLogin(){
+  busy(true);
+  api({action:'names'}).then(function(d){
+    var opts='';
+    (d.names||[]).forEach(function(n){opts+='<option>'+esc(n)+'</option>'});
+    $('lgName').innerHTML=opts;
+    var nm=localStorage.getItem(LS_NAME);if(nm)$('lgName').value=nm;
+    busy(false);
+    screen('login');
+  }).catch(function(e){busy(false);showErr(e.message);screen('setup')});
+}
+
+$('btnLogin').addEventListener('click',function(){
+  var n=$('lgName').value, p=$('lgPin').value.trim();
+  if(!n||!p){return}
+  busy(true);
+  api({action:'login',name:n,pin:p}).then(function(d){
+    if(d.role!=='driver'&&d.role!=='boss'){alert('Эта страница только для водителей.');return}
+    me=n;pin=p;
+    localStorage.setItem(LS_NAME,n);localStorage.setItem(LS_PIN,p);
+    enterApp();
+  }).catch(function(e){busy(false);var el=$('loginErr');el.textContent=e.message;el.style.display='block'});
+});
+$('lnkLogout').addEventListener('click',function(e){e.preventDefault();myTrips=[];screen('login')});
+
+function enterApp(){
+  screen('app');
+  $('meName').textContent=me;
+  load();
+}
+function load(){
+  busy(true);
+  api({action:'listTrips',name:me,pin:pin}).then(function(d){
+    myTrips=d.trips||[];
+    render();
+    busy(false);
+  }).catch(function(e){busy(false);showErr('Не удалось загрузить: '+e.message)});
+}
+
+function monthKey(d){return (d||'').slice(0,7)}
+function curMonth(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)}
+
+function render(){
+  showErr('');
+  var cm=curMonth(),cnt=0,pay=0,newc=0,h='';
+  var rows=myTrips.map(function(t){
+    if(monthKey(t.date)===cm){cnt++;if(t.status==='accepted')pay+=(+t.pct||0);if(t.status==='new')newc++}
+    var badge=t.status==='accepted'?'<span class="badge accepted">Принят ✓</span>'
+             :t.status==='rejected'?'<span class="badge rejected">Отклонён</span>'
+             :'<span class="badge new">На проверке</span>';
+    var det=[];
+    if(t.km)det.push(t.km+' км');
+    if(t.ourL)det.push('ДТ наше '+t.ourL+' л');
+    if(t.cardL)det.push('ДТ карта '+t.cardL+' л');
+    if(t.cashL)det.push('ДТ нал '+t.cashL+' л');
+    if(t.perDiem)det.push('суточные '+fmt(t.perDiem)+' ₽');
+    var rej=(t.status==='rejected'&&t.comment)?'<div class="rejnote">Руководитель: '+esc(t.comment)+'</div>':'';
+    return '<div class="trip" data-id="'+esc(t.id)+'"><div class="top"><div><div class="dt">'+fmtDate(t.date)+'</div><div class="route">'+esc(t.route)+'</div><div class="info">'+det.join(' · ')+'</div></div>'+badge+'</div>'
+      +(t.status==='accepted'?'<div class="pay">К выплате: '+fmt(t.pct)+' ₽</div>':'')+rej+'</div>';
+  });
+  $('tripList').innerHTML=rows.join('');
+  $('emptyHint').style.display=myTrips.length?'none':'block';
+  $('stTrips').textContent=cnt;
+  $('stPay').textContent=fmt(pay)+' ₽';
+  $('stNew').textContent=newc;
+}
+$('tripList').addEventListener('click',function(e){
+  var el=e.target.closest('.trip');if(!el)return;
+  var id=el.getAttribute('data-id');
+  var t=null;myTrips.forEach(function(x){if(x.id===id)t=x});
+  if(!t)return;
+  if(t.status==='accepted'){alert('Рейс принят руководителем — правка запрещена. Если ошибка, скажите руководителю.');return}
+  openForm(t);
+});
+
+function openForm(t){
+  editId=t?t.id:null;
+  $('shTitle').textContent=editId?'Правка рейса':'Новый рейс';
+  $('btnSave').textContent=editId?'Сохранить изменения':'Отправить руководителю';
+  var FIELDS=['date','route','km','ourL','ourS','cardL','cardS','cashL','cashS','perDiem','days','parking','platka','platon','cops','parts'];
+  FIELDS.forEach(function(k){$('t_'+k).value=(t&&t[k])?t[k]:''});
+  if(!t){$('t_date').value=new Date().toISOString().slice(0,10)}
+  $('mask').classList.add('open');
+}
+$('btnClose').addEventListener('click',function(){$('mask').classList.remove('open')});
+$('btnAdd').addEventListener('click',function(){openForm(null)});
+$('btnSave').addEventListener('click',function(){
+  var g=function(id){return $(id).value};
+  var n=function(id){var v=String(g(id)).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
+  var t={date:g('t_date'),route:g('t_route').trim(),km:n('t_km'),
+    ourL:n('t_ourL'),ourS:n('t_ourS'),cardL:n('t_cardL'),cardS:n('t_cardS'),
+    cashL:n('t_cashL'),cashS:n('t_cashS'),perDiem:n('t_perDiem'),days:n('t_days'),
+    parking:n('t_parking'),platka:n('t_platka'),platon:n('t_platon'),cops:n('t_cops'),parts:n('t_parts')};
+  if(!t.route&&!t.km){alert('Заполните хотя бы маршрут');return}
+  busy(true);
+  var pr;
+  if(editId){t.id=editId;pr=api({action:'updateTrip',name:me,pin:pin,trip:t})}
+  else{pr=api({action:'addTrip',name:me,pin:pin,trip:t})}
+  pr.then(function(){busy(false);$('mask').classList.remove('open');load()})
+    .catch(function(e){busy(false);alert('Не удалось отправить: '+e.message)});
+});
+
+// первый экран
+(function(){
+  var u=localStorage.getItem(LS_URL), n=localStorage.getItem(LS_NAME), p=localStorage.getItem(LS_PIN);
+  if(u&&n&&p){
+    srv=u;me=n;pin=p;busy(true);
+    api({action:'login',name:me,pin:pin}).then(function(d){busy(false);enterApp()})
+      .catch(function(){busy(false);initLogin()});
+  } else if(u){initLogin()}
+  else {initSetup()}
+})();
+</script>
+</body>
+</html>
