@@ -90,7 +90,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <div class="grid" style="margin-top:10px">
 <div><label>Ставка, ₽</label><input type="number" id="f_rate" step="0.01"></div>
 <div><label>Километраж</label><input type="number" id="f_km" step="1"></div>
-<div><label>Расход ДТ, л/100 км (норма)</label><input type="number" id="f_cons" step="0.01"></div>
+<div><label>Расход ДТ, л/100 км — считается сам</label><input type="number" id="f_cons" step="0.01" readonly style="background:#f0f5ef"></div>
 <div style="align-self:end"><small id="hint_fuel" style="color:#666"></small></div>
 </div>
 <fieldset style="margin-top:12px"><legend>Топливо</legend>
@@ -193,7 +193,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 </div>
 <div class="card">
 <h2>Как это работает</h2>
-<p class="note">Ввели литры нашего ДТ — сумма посчитается по цене из настроек (эта же цена у водителей). Ввели дни — суточные посчитаются по ставке. Ввели ставку — «Водителю, ₽» подставится как (ставка − затраты) × %. Сумму ДТ нал впишите как есть — по факту покупки. По карте подскажет средняя цена из ваших рейсов. Норму расхода укажите в самом рейсе — увидите и расчётные литры, и фактический расход на 100 км. Любую цифру можно перебить вручную — она сохранится как есть.</p>
+<p class="note">Ввели литры нашего ДТ — сумма посчитается по цене из настроек (эта же цена у водителей). Ввели дни — суточные посчитаются по ставке. Ввели ставку — «Водителю, ₽» подставится как (ставка − затраты) × %. Сумму ДТ нал впишите как есть — по факту покупки. По карте подскажет средняя цена из ваших рейсов. Расход ДТ на 100 км приложение считает само из литров и километража — редактировать его не нужно. Любую другую цифру можно перебить вручную — она сохранится как есть.</p>
 </div>
 </section>
 
@@ -213,7 +213,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 </div>
 <p class="note" id="svInfo"></p>
 <h3 style="margin:14px 0 6px">Как устроено</h3>
-<p class="note">• Рейсы водителей приходят со статусом «новый» — нажмите «Принять», впишите ставку, сумму водителю и Платон. «Отклонить» вернёт рейс водителю с вашим комментарием.<br>• Отклонённый рейс водитель исправит и отправит заново.<br>• Рейсы, внесённые вручную здесь или импортом CSV, при синхронизации тоже попадут в таблицу.<br>• Кнопка «Удалить» удаляет рейс и в таблице.</p>
+<p class="note">• Рейсы водителей приходят со статусом «новый» — нажмите «Принять», Впишите ставку и Платон — сумму водителю приложение посчитает сама. «Отклонить» вернёт рейс водителю с вашим комментарием.<br>• Отклонённый рейс водитель исправит и отправит заново.<br>• Рейсы, внесённые вручную здесь или импортом CSV, при синхронизации тоже попадут в таблицу.<br>• Кнопка «Удалить» удаляет рейс и в таблице.</p>
 </div>
 </section>
 
@@ -302,8 +302,8 @@ function recalc(){
  $('hint_card').textContent=(cp2?('≈ '+fmt(cp2)+' ₽/л'):'');
  $('hint_pct').textContent=fmt(settings.pct||0);
  var cons=g('f_cons'),lt=ourL+cardL+cashL,hf=[];
- if(km>0&&cons>0)hf.push('по норме ~'+fmt(km*cons/100)+' л');
- if(km>0&&lt>0)hf.push('фактически '+fmt(lt/km*100)+' л/100 км');
+ if(km>0&&lt>0){var fc=Math.round(lt/km*10000)/100;$('f_cons').value=fc;hf.push('фактически '+fmt(fc)+' л/100 км');}
+ else if(km>0&&cons>0)hf.push('по норме ~'+fmt(km*cons/100)+' л');
  $('hint_fuel').textContent=hf.join(' · ');
  var c=compute(t);
  $('out_cash').textContent=money(c.cash);
@@ -553,7 +553,7 @@ function showTab(name){
 function renderAll(){renderYears();renderTrips();renderSummary();renderDrivers();renderSettings()}
 
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'))})});
-['f_ourL','f_cardL','f_cashL','f_days','f_rate'].forEach(function(id){$(id).addEventListener('input',recalc)});
+['f_ourL','f_cardL','f_cashL','f_days','f_rate','f_km','f_parking','f_platka','f_platon','f_cops','f_parts'].forEach(function(id){$(id).addEventListener('input',recalc)});
 ['f_ourS','f_cardS','f_cashS','f_perDiem','f_pct'].forEach(function(id){$(id).addEventListener('input',function(){manual[id.slice(2)]=true;recalc()})});
 $('btnSave').addEventListener('click',saveTrip);
 $('btnCancelEdit').addEventListener('click',newTripForm);
@@ -650,15 +650,28 @@ function syncAll(){
 $('btnSync').addEventListener('click',syncAll);
 
 function findTripLocal(id){for(var i=0;i<trips.length;i++){if(trips[i].id===id)return trips[i]}return null}
+
+var mPctManual=false;
+function mAutoPct(){
+ var t=findTripLocal(mTripId);if(!t)return;
+ var rate=parseNum($('svMRate').value),platon=parseNum($('svMPlaton').value);
+ if(!rate){if(!mPctManual)$('svMPct').value='';return}
+ var exp=(+t.ourS||0)+(+t.cardS||0)+(+t.cashS||0)+(+t.perDiem||0)+(+t.parking||0)+(+t.platka||0)+platon+(+t.cops||0)+(+t.parts||0);
+ var p=Math.round(Math.max(rate-exp,0)*(settings.pct||0)/100*100)/100;
+ if(!mPctManual)$('svMPct').value=p>0?p:'';
+}
 function acceptTrip(id){
  if(!sConnected()){toast('Сначала подключите сервер');return}
  var t=findTripLocal(id);if(!t)return;
- mTripId=id;
- $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку, сумму водителю и Платон.';
- $('svMRate').value=t.rate||'';$('svMPct').value=t.pct||'';$('svMPlaton').value=t.platon||'';
+ mTripId=id;mPctManual=false;
+ $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку и Платон — сумму водителю приложение посчитает сама.';
+ $('svMRate').value=t.rate||'';mAutoPct();$('svMPlaton').value=t.platon||'';
  $('svMask').style.display='flex';
 }
 $('svMClose').addEventListener('click',function(){$('svMask').style.display='none'});
+$('svMRate').addEventListener('input',mAutoPct);
+$('svMPlaton').addEventListener('input',mAutoPct);
+$('svMPct').addEventListener('input',function(){mPctManual=true});
 $('svMYes').addEventListener('click',function(){
  var t=findTripLocal(mTripId);if(!t)return;
  var rate=parseNum($('svMRate').value),pct=parseNum($('svMPct').value),platon=parseNum($('svMPlaton').value);
