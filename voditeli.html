@@ -201,7 +201,7 @@ $('btnLogin').addEventListener('click',function(){
     enterApp();
   }).catch(function(e){busy(false);var el=$('loginErr');el.textContent=e.message;el.style.display='block'});
 });
-$('lnkLogout').addEventListener('click',function(e){e.preventDefault();myTrips=[];screen('login')});
+$('lnkLogout').addEventListener('click',function(e){e.preventDefault();myTrips=[];me='';pin='';localStorage.removeItem(LS_NAME);localStorage.removeItem(LS_PIN);initLogin()});
 
 function enterApp(){
   screen('app');
