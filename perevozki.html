@@ -181,7 +181,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 <section id="tab-settings" style="display:none">
 <div class="card">
 <h2>Базовые показатели</h2>
-<p class="note">Здесь только то, что реально нужно для расчётов. Цена нашего ДТ и суточные сохраняются на сервере — водители считают суммы по ним. Процент водителю участвует в автоподстановке «Водителю, ₽». Цену ДТ нал не задаём: сумму нала вписывают по факту покупки. Цену по карте приложение считает по рейсам и показывает подсказкой в форме рейса. Норма расхода задаётся в каждом рейсе.</p>
+<p class="note">Здесь только то, что реально нужно для расчётов. Цена нашего ДТ и суточные сохраняются на сервере — водители считают суммы по ним. Процент водителю участвует в автоподстановке «Водителю, ₽». Цену ДТ нал не задаём: сумму нала вписывают по факту покупки. Сумму ДТ по карте впиши в рейсе — программа возьмёт её как есть. Норма расхода задаётся в каждом рейсе.</p>
 <div class="grid">
 <div><label>Цена нашего ДТ, ₽/л</label><input type="number" id="s_priceOur" step="0.01"></div>
 <div><label>Суточные, ₽/день</label><input type="number" id="s_perDiem" step="0.01"></div>
@@ -193,7 +193,7 @@ legend{font-size:13px;color:#2f6b3c;font-weight:bold;padding:0 6px}
 </div>
 <div class="card">
 <h2>Как это работает</h2>
-<p class="note">Ввели литры нашего ДТ — сумма посчитается по цене из настроек (эта же цена у водителей). Ввели дни — суточные посчитаются по ставке. Ввели ставку — «Водителю, ₽» подставится как (ставка − затраты) × %. Сумму ДТ нал впишите как есть — по факту покупки. По карте подскажет средняя цена из ваших рейсов. Расход ДТ на 100 км приложение считает само из литров и километража — редактировать его не нужно. Любую другую цифру можно перебить вручную — она сохранится как есть.</p>
+<p class="note">Ввели литры нашего ДТ — сумма посчитается по цене из настроек (эта же цена у водителей). Ввели дни — суточные посчитаются по ставке. Ввели ставку — «Водителю, ₽» подставится как (ставка − затраты) × %. Суммы ДТ по карте и нал впишите как есть — по факту покупки, программа возьмёт их как есть. Расход ДТ на 100 км приложение считает само из литров и километража — редактировать его не нужно. Любую другую цифру можно перебить вручную — она сохранится как есть.</p>
 </div>
 </section>
 
@@ -289,7 +289,7 @@ function recalc(){
  var g=function(id){return parseNum($(id).value)};
  var rate=g('f_rate'),km=g('f_km'),ourL=g('f_ourL'),cardL=g('f_cardL'),cashL=g('f_cashL'),days=g('f_days');
  if(!manual.ourS&&ourL>0)$('f_ourS').value=Math.round(ourL*(settings.priceOur||0)*100)/100||'';
- if(!manual.cardS&&cardL>0){var cp=cardPrice();if(cp)$('f_cardS').value=Math.round(cardL*cp*100)/100}
+  
  if(!manual.perDiem&&days>0)$('f_perDiem').value=Math.round(days*(settings.perDiem||0)*100)/100||'';
  if(!manual.pct&&rate>0){
   var t2=readTrip();
@@ -298,8 +298,8 @@ function recalc(){
   $('f_pct').value=p>0?p:'';
  }
  var t=readTrip();
- var cp2=cardPrice();
- $('hint_card').textContent=(cp2?('≈ '+fmt(cp2)+' ₽/л'):'');
+  
+ $('hint_card').textContent='';
  $('hint_pct').textContent=fmt(settings.pct||0);
  var cons=g('f_cons'),lt=ourL+cardL+cashL,hf=[];
  if(km>0&&lt>0){var fc=Math.round(lt/km*10000)/100;$('f_cons').value=fc;hf.push('фактически '+fmt(fc)+' л/100 км');}
@@ -664,7 +664,7 @@ function acceptTrip(id){
  if(!sConnected()){toast('Сначала подключите сервер');return}
  var t=findTripLocal(id);if(!t)return;
  mTripId=id;mPctManual=false;
- $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку и Платон — сумму водителю приложение посчитает сама.';
+ $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку и Платон — сумму водителю приложение посчитает сама.'; if(!(+t.cardS||0))$('svMInfo').textContent+=' Сумма ДТ по карте не указана — после приёма впишите её через «Изменить», иначе ЗП неточная.';
  $('svMRate').value=t.rate||'';$('svMPlaton').value=t.platon||'';mAutoPct();
  $('svMask').style.display='flex';
 }
