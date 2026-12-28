@@ -108,11 +108,11 @@ select:focus,input:focus{outline:2px solid var(--g2)}
         <div class="fgrp"><label>ДТ наше, литры</label><input type="number" id="t_ourL" inputmode="decimal"></div>
         <div class="fgrp"><label>ДТ наше, сумма ₽ — считается сама</label><input type="text" id="t_ourS" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>ДТ карта, литры</label><input type="number" id="t_cardL" inputmode="decimal"></div>
-        <div class="fgrp"><label>ДТ карта, сумма ₽ — считается сама</label><input type="text" id="t_cardS" readonly style="background:#f0f5ef"></div>
+        <div class="fgrp"><label>ДТ карта, сумма ₽ — вносит руководитель</label><input type="text" id="t_cardS" readonly style="background:#f0f5ef"></div>
         <div class="fgrp"><label>ДТ нал, литры</label><input type="number" id="t_cashL" inputmode="decimal"></div>
         <div class="fgrp"><label>ДТ нал, сумма ₽ — впишите как купили</label><input type="number" id="t_cashS" inputmode="decimal"></div>
       </div>
-      <p class="hint">Суммы нашего ДТ и по карте считает приложение по ценам руководителя — литры умножает на его цену. Сумму ДТ нал вписывайте как есть: вы сами знаете, за сколько покупали топливо.</p>
+      <p class="hint">Сумму нашего ДТ считает приложение по цене руководителя — литры умножает на его цену. Сумму ДТ по карте вносит руководитель при приёме рейса. Сумму ДТ нал вписывайте как есть: вы сами знаете, за сколько покупали топливо.</p>
     </div>
     <div class="fs"><legend style="display:block;font-size:13px;color:#7a827c;margin-bottom:8px">Прочие расходы</legend>
       <div class="grid2">
@@ -273,7 +273,7 @@ function recalc(){
   var n=function(id){var v=String($(id).value).replace(',','.');var f=parseFloat(v);return isFinite(f)?f:0};
   var ourL=n('t_ourL'),cardL=n('t_cardL'),days=n('t_days');
   if(ourL>0)$('t_ourS').value=Math.round(ourL*SET.priceOur*100)/100;
-  if(cardL>0){ if(SET.cardPrice)$('t_cardS').value=Math.round(cardL*SET.cardPrice*100)/100; else $('t_cardS').value=''; }
+   
   if(days>0)$('t_perDiem').value=Math.round(days*SET.perDiem*100)/100;
 }
 ['t_ourL','t_cardL','t_days'].forEach(function(id){$(id).addEventListener('input',recalc)});
