@@ -665,7 +665,7 @@ function acceptTrip(id){
  var t=findTripLocal(id);if(!t)return;
  mTripId=id;mPctManual=false;
  $('svMInfo').textContent=(t.driver||'—')+', '+(t.date||'')+' — '+(t.route||'(без названия)')+'. Впишите ставку и Платон — сумму водителю приложение посчитает сама.';
- $('svMRate').value=t.rate||'';mAutoPct();$('svMPlaton').value=t.platon||'';
+ $('svMRate').value=t.rate||'';$('svMPlaton').value=t.platon||'';mAutoPct();
  $('svMask').style.display='flex';
 }
 $('svMClose').addEventListener('click',function(){$('svMask').style.display='none'});
